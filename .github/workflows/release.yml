@@ -19,9 +19,9 @@ jobs:
     name: Build & Publish macOS Apple Silicon DMG
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "24"
           cache: npm
@@ -40,11 +40,14 @@ jobs:
         run: npm ci
 
       - name: Import Apple signing certificate (optional)
-        if: ${{ secrets.APPLE_CERTIFICATE != '' }}
         env:
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
         run: |
+          if [ -z "$APPLE_CERTIFICATE" ]; then
+            echo "No Apple signing certificate configured; continuing with ad-hoc signing."
+            exit 0
+          fi
           KEYCHAIN_PATH=$RUNNER_TEMP/app-signing.keychain-db
           KEYCHAIN_PASS=$(openssl rand -hex 16)
           echo "$APPLE_CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/cert.p12"
@@ -71,7 +74,7 @@ jobs:
           ls -lh "$DMG" "$DMG.sha256"
 
       - name: Publish GitHub Release with DMG
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ inputs.tag || github.ref_name }}
           name: Yeoul ${{ inputs.tag || github.ref_name }}
