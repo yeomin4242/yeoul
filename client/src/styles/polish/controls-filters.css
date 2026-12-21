@@ -1,0 +1,345 @@
+/* Text Selection */
+::selection {
+  background: hsla(217, 92%, 58%, 0.34);
+  color: var(--text-primary);
+}
+
+/* Server Token Status Badge */
+.token-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+}
+.token-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.token-status-badge[data-status="good"] {
+  color: var(--live-dot);
+  background: hsla(154, 72%, 56%, 0.14);
+  border: 1px solid hsla(154, 72%, 56%, 0.32);
+}
+.token-status-badge[data-status="warn"] {
+  color: var(--warning-text);
+  background: var(--warning-surface);
+  border: 1px solid hsla(38, 76%, 60%, 0.35);
+}
+
+/* Collection Questions Visible Scope Button */
+.collection-scope-controls .collection-review {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  padding: 0 14px;
+  white-space: nowrap;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+/* Audio 30-second Chunk Stepping Controls */
+.audio-step-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border-radius: var(--radius-small);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+}
+.audio-step-button:hover:not(:disabled) {
+  color: var(--text-primary);
+  background: var(--hover);
+  border-color: var(--border-strong);
+}
+
+/* Participant Notice & Answer/Memo/Preparation/Export/Context/Notes Copied Feedback */
+.participant-notice button[data-copied="true"],
+.live-question-answer button[data-copied="true"],
+.question-answer button[data-copied="true"],
+.memo-actions button[data-copied="true"],
+.preparation-actions button[data-copied="true"],
+.export-prepared button[data-copied="true"],
+.context-settings button[data-copied="true"],
+.library-note-actions button[data-copied="true"] {
+  color: var(--live-dot);
+  border-color: hsla(154, 72%, 56%, 0.45);
+  background: hsla(154, 72%, 56%, 0.12);
+}
+.offline-recovery-refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* In-Meeting Transcript Inline Filter, Speaker Pills, Highlight & Copy */
+.transcript-filter-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.transcript-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.transcript-inline-filter {
+  flex: 1 1 200px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  min-height: 40px;
+  border-radius: var(--radius-small);
+  background: var(--surface-input);
+  border: 1px solid var(--border);
+  color: var(--text-tertiary);
+}
+.transcript-copy-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: var(--radius-small);
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.transcript-copy-all:hover:not(:disabled) {
+  color: var(--text-primary);
+  background: var(--hover);
+  border-color: var(--border-strong);
+}
+.transcript-copy-all[data-copied="true"] {
+  color: var(--live-dot);
+  border-color: hsla(154, 72%, 56%, 0.45);
+  background: hsla(154, 72%, 56%, 0.12);
+}
+.transcript-speaker-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.transcript-speaker-pills > button {
+  min-height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.transcript-speaker-pills > button[aria-pressed="true"] {
+  background: var(--accent-surface);
+  border-color: var(--accent-border);
+  color: var(--accent-text);
+}
+.archive-caption-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border-radius: var(--radius-small);
+  color: var(--text-tertiary);
+}
+.archive-caption-copy:hover {
+  color: var(--text-primary);
+  background: var(--hover);
+}
+.archive-caption-copy[data-copied="true"] {
+  color: var(--live-dot);
+  background: hsla(154, 72%, 56%, 0.14);
+}
+.library-transcript mark {
+  background: hsla(217, 92%, 58%, 0.32);
+  color: var(--text-primary);
+  border-radius: 4px;
+  padding: 0 2px;
+}
+.searchbar-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  min-height: 26px;
+  padding: 0;
+  border-radius: var(--radius-small);
+  color: var(--text-tertiary);
+}
+.searchbar-clear:hover {
+  color: var(--text-primary);
+  background: var(--hover);
+}
+.transcript-inline-filter:focus-within {
+  border-color: var(--accent-border);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+.transcript-inline-filter input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 6px 0;
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+.transcript-inline-filter input:focus {
+  outline: none;
+  box-shadow: none;
+}
+.transcript-filter-count {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.transcript-filter-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border-radius: var(--radius-small);
+  color: var(--text-secondary);
+}
+.transcript-filter-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-4);
+  text-align: center;
+}
+.prompt-char-count {
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+.prompt-char-count.near-limit {
+  color: var(--warning-text);
+  font-weight: 600;
+}
+
+/* Server Connection Test Controls */
+.server-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.test-connection {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-small);
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.test-connection:hover:not(:disabled) {
+  background: var(--hover);
+  border-color: var(--border-strong);
+}
+.connection-probe-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: var(--space-2) 0 0;
+  padding: 6px 10px;
+  border-radius: var(--radius-small);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.connection-probe-status[data-status="ok"] {
+  color: var(--live-dot);
+  background: hsla(154, 72%, 56%, 0.14);
+  border: 1px solid hsla(154, 72%, 56%, 0.34);
+}
+.connection-probe-status[data-status="testing"] {
+  color: var(--accent-text);
+  background: var(--accent-surface);
+  border: 1px solid var(--accent-border);
+}
+.connection-probe-status[data-status="error"] {
+  color: var(--danger-text);
+  background: var(--danger-surface);
+  border: 1px solid hsla(8, 56%, 52%, 0.35);
+}
+
+/* Extended Safe Markdown Elements inside NotesDocument */
+.notes-document code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.88em;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  color: var(--accent-text);
+}
+.notes-document blockquote {
+  margin: var(--space-3) 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--accent-border);
+  border-radius: 0 var(--radius-small) var(--radius-small) 0;
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+}
+.notes-document blockquote > p {
+  margin: 0;
+}
+.notes-document hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: var(--space-4) 0;
+}
+.notes-document ol {
+  padding-inline-start: var(--space-5);
+  margin: var(--space-2) 0 var(--space-3);
+}
+
+/* Live Caption Compact Density & Translation-Only Display */
+.window.density-compact .reader {
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-2);
+}
+.window.density-compact .paragraph {
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-2);
+}
+.window.density-compact .translation {
+  line-height: 1.5;
+}
+.window.density-compact .source {
+  margin-top: 2px;
+  line-height: 1.45;
+}
+.window.hide-translated-source .paragraph[data-has-translation="true"] .source {
+  display: none;
+}
+

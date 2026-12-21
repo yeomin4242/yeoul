@@ -1,0 +1,111 @@
+.context-settings {
+  margin-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: var(--text-sm);
+  line-height: 1.65;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.context-settings > summary,
+.context-snapshot > summary {
+  cursor: pointer;
+  min-height: 48px;
+  padding: 12px 0;
+  color: var(--text-secondary);
+}
+.context-settings summary:focus-visible,
+.context-snapshot summary:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.context-settings-body label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-block: 12px;
+}
+.context-settings-body .check-label {
+  flex-direction: row;
+  align-items: center;
+}
+.context-settings-body input:not([type=checkbox]),
+.context-settings-body textarea {
+  width: 100%;
+  background: var(--surface-input);
+}
+.context-settings-body textarea {
+  min-height: 128px;
+  line-height: 1.65;
+  resize: vertical;
+}
+.context-settings-body fieldset {
+  min-width: 0;
+  max-width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  margin-block: 12px;
+}
+.context-settings-body button {
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.context-settings-body h3 {
+  font-size: var(--text-base);
+  margin-top: 24px;
+}
+.context-term-list {
+  padding-left: 24px;
+}
+.context-term-list > li {
+  margin-block: 12px;
+}
+.context-reference-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.context-snapshot {
+  font-size: var(--text-sm);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.context-snapshot h4 {
+  font-size: var(--text-base);
+}
+.context-settings-body .check-label {
+  min-height: 48px;
+}
+
+/* Vocabulary proposals use the same hierarchy and controls as the context editor. */
+.term-suggestions {margin-block:var(--space-6);padding-top:var(--space-5);border-top:1px solid var(--border);min-width:0;}
+.term-suggestion-actions,.term-candidate-heading {display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);}
+.term-candidate-heading {justify-content:space-between;}
+.term-candidates {list-style:none;padding:0;margin-block:var(--space-5);}
+.term-candidates>li {margin-block:var(--space-5);padding:var(--space-4);background:var(--surface-raised);border-radius:var(--radius);min-width:0;}
+.term-candidates blockquote {margin:var(--space-2) 0 var(--space-4);padding-left:var(--space-4);border-left:2px solid var(--border-strong);color:var(--text-secondary);white-space:pre-wrap;overflow-wrap:anywhere;}
+.term-candidates summary {min-height:var(--control-height);padding-block:var(--space-3);}
+.term-candidates dl>div {display:grid;grid-template-columns:minmax(0,96px) minmax(0,1fr);gap:var(--space-3);margin-block:var(--space-3);}
+.term-candidates dt {color:var(--text-tertiary);}
+.term-candidates dd {margin:0;min-width:0;overflow-wrap:anywhere;}
+.term-suggestion-actions button,.term-candidate-heading button {background:var(--surface-raised);}
+
+.context-actions { display:flex; flex-wrap:wrap; gap:8px; margin-block:16px; }
+.context-actions > button { display:inline-flex; align-items:center; justify-content:center; min-width:48px; min-height:48px; padding:12px; }
+.vocabulary-editor { margin-top:24px; border-top:1px solid var(--border); }
+.vocabulary-editor > summary { display:flex; align-items:center; gap:8px; min-height:48px; padding:12px 0; cursor:pointer; list-style:none; }
+.vocabulary-editor > summary::-webkit-details-marker { display:none; }
+.vocabulary-count { margin-inline-start:auto; color:var(--text-secondary); font-size:var(--text-sm); }
+.vocabulary-editor[open] > summary { color:var(--accent-text); }
+.vocabulary-editor .term-suggestions { border:0; padding:0; margin-block:16px; }
+
+.context-switch-row { display:flex; align-items:flex-start; flex-wrap:wrap; gap:8px; }
+.context-switch-row > label.check-label { flex:1; margin:0; }
+.context-switch-row > .icon-help { margin:0; }
+.context-switch-row > .icon-help[open] { flex-basis:100%; }
+
+.vocabulary-chevron { margin-inline-start:auto; flex-shrink:0; }
+.vocabulary-editor[open] > summary > .vocabulary-chevron { transform:rotate(180deg); }
+.vocabulary-count { margin-inline-start:auto; }
+.vocabulary-count + .vocabulary-chevron { margin-inline-start:0; }

@@ -1,0 +1,27 @@
+.notes-revision-dialog {
+  width: min(640px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  margin: auto;
+  padding: 24px;
+  overflow: auto;
+  color: var(--text-primary);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-5);
+}
+.notes-revision-dialog::backdrop { background: hsl(220 24% 8% / .8); }
+.notes-revision-dialog > header,
+.notes-revision-dialog > footer,
+.revision-actions { display:flex; align-items:center; gap:8px; }
+.notes-revision-dialog > header { justify-content:space-between; margin-bottom:16px; }
+.notes-revision-dialog > header h2 { margin:0; font-size:var(--text-base); font-weight:600; }
+.notes-revision-dialog form label { display:block; }
+.notes-revision-dialog textarea { width:100%; min-height:96px; resize:vertical; font-size:var(--text-base); line-height:1.5; }
+.notes-revision-dialog button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-width:48px; min-height:48px; padding:12px; }
+.revision-actions { justify-content:flex-end; margin-top:8px; }
+.revision-actions > .select-control { margin-inline-end:auto; }
+.revision-actions > button { background:var(--action); color:var(--action-text); }
+.revision-preview { margin-top:24px; padding-top:24px; border-top:1px solid var(--border); overflow-wrap:anywhere; }
+.notes-revision-dialog > footer { justify-content:flex-end; margin-top:24px; }
+@media (max-width:384px) { .notes-revision-dialog { padding:12px; } }

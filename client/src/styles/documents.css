@@ -1,0 +1,69 @@
+.document-import {
+  min-width: 0;
+  margin-block: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.document-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.document-preview {
+  min-width: 0;
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+}
+.document-preview:focus {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -4px;
+}
+.document-preview h4 {
+  font-size: var(--text-base);
+  margin-top: 0;
+  overflow-wrap: anywhere;
+}
+.context-settings-body .document-preview select {
+  width: 100%;
+  padding: 12px 32px 12px 12px;
+  background-color: var(--surface-input);
+}
+.context-settings-body .document-full-text {
+  min-height: 256px;
+  max-height: 384px;
+  white-space: pre-wrap;
+}
+.document-warnings {
+  padding-left: 24px;
+  color: var(--warning-text);
+}
+.document-warnings li {
+  margin-block: 12px;
+}
+.document-import .check-label {
+  min-width: 0;
+}
+.document-import .check-label > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Keep the excerpt and one main action in view; options explain themselves on demand. */
+.document-actions { align-items:flex-start; }
+.document-upload, .document-actions > button { display:inline-flex; align-items:center; gap:8px; min-height:48px; }
+.document-options { min-width:0; }
+.document-options > summary, .document-file-info > summary { display:flex; align-items:center; justify-content:center; width:48px; min-height:48px; padding:12px; border-radius:var(--radius); list-style:none; cursor:pointer; color:var(--text-secondary); }
+.document-options > summary::-webkit-details-marker, .document-file-info > summary::-webkit-details-marker { display:none; }
+.document-options[open] { flex-basis:100%; }
+.document-options[open] > summary, .document-file-info[open] > summary { background:var(--accent-surface); color:var(--accent-text); }
+.document-preview-heading { display:flex; align-items:flex-start; gap:8px; }
+.document-preview-heading > h4 { flex:1; min-width:0; margin:0; }
+.document-preview-heading > button { flex-shrink:0; min-width:48px; min-height:48px; padding:12px; }
+.document-file-info { margin-block:8px; }
+.document-selection-count { text-align:end; font-size:var(--text-sm); color:var(--text-secondary); }
+
+.document-actions > .icon-help { margin:0; }
+.document-actions > .icon-help[open] { flex-basis:100%; }

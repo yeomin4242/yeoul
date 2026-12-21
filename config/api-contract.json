@@ -1,0 +1,2493 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:yeoul:api",
+  "title": "Yeoul API contract",
+  "x-api-version": 2,
+  "x-contract-version": "2.0.0",
+  "x-legacy-policy": "Envelopes carry api_version=2 and request_id; multi-session live streaming and SQLite WAL/FTS5 search are enabled.",
+  "x-features": [
+    "request-tracing",
+    "error-codes",
+    "archive-pages",
+    "multi-session",
+    "sqlite-fts5",
+    "tailscale-health"
+  ],
+  "x-errors": {
+    "invalid_request": {
+      "retryable": false
+    },
+    "invalid_argument": {
+      "retryable": false
+    },
+    "unsupported_operation": {
+      "retryable": false
+    },
+    "unsupported_version": {
+      "retryable": false
+    },
+    "not_found": {
+      "retryable": false
+    },
+    "conflict": {
+      "retryable": false
+    },
+    "busy": {
+      "retryable": true
+    },
+    "stale_cursor": {
+      "retryable": false
+    },
+    "invalid_cursor": {
+      "retryable": false
+    },
+    "timeout": {
+      "retryable": true
+    },
+    "unavailable": {
+      "retryable": true
+    },
+    "storage_error": {
+      "retryable": false
+    },
+    "model_error": {
+      "retryable": true
+    },
+    "internal_error": {
+      "retryable": false
+    },
+    "cancelled": {
+      "retryable": false
+    },
+    "transport_error": {
+      "retryable": true
+    },
+    "protocol_error": {
+      "retryable": false
+    },
+    "unauthorized": {
+      "retryable": false
+    }
+  },
+  "x-operations": {
+    "add_snapshot": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": false,
+      "timeout_s": 30
+    },
+    "apply_notes_revision": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": false,
+      "timeout_s": 30
+    },
+    "archive_preparation": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": false,
+      "timeout_s": 30
+    },
+    "archive_saved_question": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": false,
+      "timeout_s": 30
+    },
+    "archive_template": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": false,
+      "timeout_s": 30
+    },
+    "ask": {
+      "transport": "rpc",
+      "model": true,
+      "read_only": false,
+      "timeout_s": 300
+    },
+    "ask_collection": {
+      "transport": "rpc",
+      "model": true,
+      "read_only": false,
+      "timeout_s": 300
+    },
+    "ask_live": {
+      "transport": "rpc",
+      "model": true,
+      "read_only": false,
+      "timeout_s": 300
+    },
+    "audio_clip": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": true,
+      "timeout_s": 30
+    },
+    "audio_export": {
+      "transport": "binary",
+      "model": false,
+      "read_only": true,
+      "timeout_s": 30
+    },
+    "auto_notes_status": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": true,
+      "timeout_s": 30
+    },
+    "backup_discard": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": false,
+      "timeout_s": 300
+    },
+    "backup_export": {
+      "transport": "binary",
+      "model": false,
+      "read_only": true,
+      "timeout_s": 300
+    },
+    "backup_inspect": {
+      "transport": "binary",
+      "model": false,
+      "read_only": true,
+      "timeout_s": 300
+    },
+    "backup_merge": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": false,
+      "timeout_s": 300
+    },
+    "backup_merge_catalog": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": true,
+      "timeout_s": 300
+    },
+    "backup_merge_preview": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": true,
+      "timeout_s": 300
+    },
+    "backup_recoveries": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": true,
+      "timeout_s": 300
+    },
+    "backup_restore": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": false,
+      "timeout_s": 300
+    },
+    "backup_review_recovery": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": true,
+      "timeout_s": 300
+    },
+    "backup_status": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": true,
+      "timeout_s": 300
+    },
+    "cancel_auto_notes": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": false,
+      "timeout_s": 30
+    },
+    "capabilities": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": true,
+      "timeout_s": 30
+    },
+    "catalog": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": true,
+      "timeout_s": 30
+    },
+    "collection_history": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": true,
+      "timeout_s": 30
+    },
+    "collection_scope": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": true,
+      "timeout_s": 30
+    },
+    "collection_scopes": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": true,
+      "timeout_s": 30
+    },
+    "compose": {
+      "transport": "rpc",
+      "model": true,
+      "read_only": false,
+      "timeout_s": 150
+    },
+    "delete": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": false,
+      "timeout_s": 30
+    },
+    "delete_recordings": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": false,
+      "timeout_s": 30
+    },
+    "delete_snapshot": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": false,
+      "timeout_s": 30
+    },
+    "discard_notes_revision": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": false,
+      "timeout_s": 30
+    },
+    "export": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": false,
+      "timeout_s": 30
+    },
+    "generate": {
+      "transport": "rpc",
+      "model": true,
+      "read_only": false,
+      "timeout_s": 300
+    },
+    "generate_preparation": {
+      "transport": "rpc",
+      "model": true,
+      "read_only": false,
+      "timeout_s": 300
+    },
+    "get": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": true,
+      "timeout_s": 30
+    },
+    "get_preparation": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": true,
+      "timeout_s": 30
+    },
+    "get_snapshot": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": true,
+      "timeout_s": 30
+    },
+    "glossary": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": true,
+      "timeout_s": 30
+    },
+    "list": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": true,
+      "timeout_s": 30
+    },
+    "list_page": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": true,
+      "timeout_s": 30
+    },
+    "meeting_header": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": true,
+      "timeout_s": 30
+    },
+    "meeting_page": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": true,
+      "timeout_s": 30
+    },
+    "notes_history": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": true,
+      "timeout_s": 30
+    },
+    "notes_version": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": true,
+      "timeout_s": 30
+    },
+    "preparations": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": true,
+      "timeout_s": 30
+    },
+    "question_history": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": true,
+      "timeout_s": 30
+    },
+    "recover_audio": {
+      "transport": "rpc",
+      "model": true,
+      "read_only": false,
+      "timeout_s": 300
+    },
+    "restore_trash": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": false,
+      "timeout_s": 30
+    },
+    "restore_version": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": false,
+      "timeout_s": 30
+    },
+    "retention_configure": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": false,
+      "timeout_s": 30
+    },
+    "retention_preview": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": true,
+      "timeout_s": 30
+    },
+    "retention_state": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": true,
+      "timeout_s": 30
+    },
+    "retention_touch": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": true,
+      "timeout_s": 30
+    },
+    "retry_auto_notes": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": false,
+      "timeout_s": 30
+    },
+    "review_retry": {
+      "transport": "rpc",
+      "model": true,
+      "read_only": false,
+      "timeout_s": 300
+    },
+    "revise_notes": {
+      "transport": "rpc",
+      "model": true,
+      "read_only": false,
+      "timeout_s": 300
+    },
+    "save_glossary": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": false,
+      "timeout_s": 30
+    },
+    "save_notes": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": false,
+      "timeout_s": 30
+    },
+    "save_preparation": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": false,
+      "timeout_s": 30
+    },
+    "save_saved_question": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": false,
+      "timeout_s": 30
+    },
+    "save_template": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": false,
+      "timeout_s": 30
+    },
+    "saved_questions": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": true,
+      "timeout_s": 30
+    },
+    "suggest_terms": {
+      "transport": "rpc",
+      "model": true,
+      "read_only": false,
+      "timeout_s": 300
+    },
+    "templates": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": true,
+      "timeout_s": 30
+    },
+    "transcript_delete_confirm": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": false,
+      "timeout_s": 30
+    },
+    "transcript_delete_preview": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": true,
+      "timeout_s": 30
+    },
+    "trash": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": false,
+      "timeout_s": 30
+    },
+    "update_annotations": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": false,
+      "timeout_s": 30
+    },
+    "update_metadata": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": false,
+      "timeout_s": 30
+    }
+  },
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "enum": [
+            "add_snapshot",
+            "apply_notes_revision",
+            "archive_preparation",
+            "archive_saved_question",
+            "archive_template",
+            "ask",
+            "ask_collection",
+            "ask_live",
+            "audio_clip",
+            "audio_export",
+            "auto_notes_status",
+            "backup_discard",
+            "backup_export",
+            "backup_inspect",
+            "backup_merge",
+            "backup_merge_catalog",
+            "backup_merge_preview",
+            "backup_recoveries",
+            "backup_restore",
+            "backup_review_recovery",
+            "backup_status",
+            "cancel_auto_notes",
+            "capabilities",
+            "catalog",
+            "collection_history",
+            "collection_scope",
+            "collection_scopes",
+            "compose",
+            "delete",
+            "delete_recordings",
+            "delete_snapshot",
+            "discard_notes_revision",
+            "export",
+            "generate",
+            "generate_preparation",
+            "get",
+            "get_preparation",
+            "get_snapshot",
+            "glossary",
+            "list",
+            "list_page",
+            "meeting_header",
+            "meeting_page",
+            "notes_history",
+            "notes_version",
+            "preparations",
+            "question_history",
+            "recover_audio",
+            "restore_trash",
+            "restore_version",
+            "retention_configure",
+            "retention_preview",
+            "retention_state",
+            "retention_touch",
+            "retry_auto_notes",
+            "review_retry",
+            "revise_notes",
+            "save_glossary",
+            "save_notes",
+            "save_preparation",
+            "save_saved_question",
+            "save_template",
+            "saved_questions",
+            "suggest_terms",
+            "templates",
+            "transcript_delete_confirm",
+            "transcript_delete_preview",
+            "trash",
+            "update_annotations",
+            "update_metadata"
+          ]
+        },
+        "api_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "meeting_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "query": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "cursor": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4096
+        },
+        "page_size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "section": {
+          "enum": [
+            "captions",
+            "snapshots",
+            "review",
+            "recovered"
+          ]
+        },
+        "reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expected_revision": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "filters": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "snapshot_id": {
+          "type": "string"
+        },
+        "thumbnail": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "additionalProperties": true
+    },
+    "success": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "api_version": {
+          "const": 1
+        },
+        "request_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "result": {}
+      },
+      "required": [
+        "ok",
+        "api_version",
+        "request_id",
+        "result"
+      ],
+      "additionalProperties": true
+    },
+    "failure": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "const": false
+        },
+        "api_version": {
+          "const": 1
+        },
+        "request_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "error": {
+          "type": "string"
+        },
+        "code": {
+          "enum": [
+            "invalid_request",
+            "invalid_argument",
+            "unsupported_operation",
+            "unsupported_version",
+            "not_found",
+            "conflict",
+            "busy",
+            "stale_cursor",
+            "invalid_cursor",
+            "timeout",
+            "unavailable",
+            "storage_error",
+            "model_error",
+            "internal_error",
+            "cancelled",
+            "transport_error",
+            "protocol_error",
+            "unauthorized"
+          ]
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "ok",
+        "api_version",
+        "request_id",
+        "error",
+        "code",
+        "retryable"
+      ],
+      "additionalProperties": true
+    },
+    "page": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "maxItems": 100
+        },
+        "next_cursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_version": {
+          "type": "string"
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor",
+        "source_version",
+        "total"
+      ],
+      "additionalProperties": true
+    },
+    "request_add_snapshot": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "add_snapshot"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_apply_notes_revision": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "apply_notes_revision"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_archive_preparation": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "archive_preparation"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_archive_saved_question": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "archive_saved_question"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_archive_template": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "archive_template"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_ask": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "ask"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_ask_collection": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "ask_collection"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_ask_live": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "ask_live"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_audio_clip": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "audio_clip"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_audio_export": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "audio_export"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_auto_notes_status": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "auto_notes_status"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_backup_discard": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "backup_discard"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_backup_export": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "backup_export"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_backup_inspect": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "backup_inspect"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_backup_merge": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "backup_merge"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_backup_merge_catalog": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "backup_merge_catalog"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_backup_merge_preview": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "backup_merge_preview"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_backup_recoveries": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "backup_recoveries"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_backup_restore": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "backup_restore"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_backup_review_recovery": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "backup_review_recovery"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_backup_status": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "backup_status"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_cancel_auto_notes": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "cancel_auto_notes"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_capabilities": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "capabilities"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_catalog": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "catalog"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_collection_history": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "collection_history"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_collection_scope": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "collection_scope"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_collection_scopes": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "collection_scopes"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_compose": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "compose"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_delete": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "delete"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_delete_recordings": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "delete_recordings"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_delete_snapshot": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "delete_snapshot"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_discard_notes_revision": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "discard_notes_revision"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_export": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "export"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_generate": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "generate"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_generate_preparation": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "generate_preparation"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_get": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "get"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_get_preparation": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "get_preparation"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_get_snapshot": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "get_snapshot"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_glossary": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "glossary"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_list": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "list"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_list_page": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "list_page"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_meeting_header": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "meeting_header"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_meeting_page": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "meeting_page"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_notes_history": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "notes_history"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_notes_version": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "notes_version"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_preparations": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "preparations"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_question_history": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "question_history"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_recover_audio": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "recover_audio"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_restore_trash": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "restore_trash"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_restore_version": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "restore_version"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_retention_configure": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "retention_configure"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_retention_preview": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "retention_preview"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_retention_state": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "retention_state"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_retention_touch": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "retention_touch"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_retry_auto_notes": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "retry_auto_notes"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_review_retry": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "review_retry"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_revise_notes": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "revise_notes"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_save_glossary": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "save_glossary"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_save_notes": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "save_notes"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_save_preparation": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "save_preparation"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_save_saved_question": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "save_saved_question"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_save_template": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "save_template"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_saved_questions": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "saved_questions"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_suggest_terms": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "suggest_terms"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_templates": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "templates"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_transcript_delete_confirm": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "transcript_delete_confirm"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_transcript_delete_preview": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "transcript_delete_preview"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_trash": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "trash"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_update_annotations": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "update_annotations"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "request_update_metadata": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "update_metadata"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "start": {
+      "type": "object",
+      "properties": {
+        "api_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "type": {
+          "const": "start"
+        },
+        "whole_caption_translation": {
+          "type": "integer",
+          "enum": [0, 1],
+          "description": "Client supports one translation for all speaker spans in a caption."
+        },
+        "languages": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "ko",
+              "en",
+              "ru",
+              "vi",
+              "km",
+              "bn"
+            ]
+          }
+        },
+        "sources": {
+          "type": "object",
+          "required": [
+            "mic",
+            "system"
+          ],
+          "properties": {
+            "mic": {
+              "enum": [
+                "ko",
+                "en",
+                "ru",
+                "vi",
+                "km",
+                "bn"
+              ]
+            },
+            "system": {
+              "enum": [
+                "ko",
+                "en",
+                "ru",
+                "vi",
+                "km",
+                "bn"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type",
+        "languages",
+        "sources"
+      ],
+      "additionalProperties": true
+    },
+    "audio": {
+      "type": "object",
+      "properties": {
+        "api_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "type": {
+          "const": "audio"
+        },
+        "source": {
+          "enum": [
+            "mic",
+            "system"
+          ]
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "sample_start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "pcm16": {
+          "type": "string",
+          "maxLength": 42668,
+          "contentEncoding": "base64"
+        },
+        "initial_alignment": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "type",
+        "source",
+        "seq",
+        "sample_start",
+        "pcm16"
+      ],
+      "additionalProperties": true
+    },
+    "control": {
+      "type": "object",
+      "properties": {
+        "api_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "type": {
+          "enum": [
+            "flush",
+            "pause",
+            "resume",
+            "stop",
+            "ping",
+            "voice.checkpoint_ack"
+          ]
+        },
+        "source": {
+          "enum": [
+            "mic",
+            "system"
+          ]
+        },
+        "checkpoint_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": true
+    },
+    "live_event": {
+      "type": "object",
+      "properties": {
+        "api_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "type": {
+          "type": "string"
+        },
+        "event_seq": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "api_version",
+        "request_id",
+        "event_seq"
+      ],
+      "additionalProperties": true
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/request_add_snapshot"
+    },
+    {
+      "$ref": "#/$defs/request_apply_notes_revision"
+    },
+    {
+      "$ref": "#/$defs/request_archive_preparation"
+    },
+    {
+      "$ref": "#/$defs/request_archive_saved_question"
+    },
+    {
+      "$ref": "#/$defs/request_archive_template"
+    },
+    {
+      "$ref": "#/$defs/request_ask"
+    },
+    {
+      "$ref": "#/$defs/request_ask_collection"
+    },
+    {
+      "$ref": "#/$defs/request_ask_live"
+    },
+    {
+      "$ref": "#/$defs/request_audio_clip"
+    },
+    {
+      "$ref": "#/$defs/request_audio_export"
+    },
+    {
+      "$ref": "#/$defs/request_auto_notes_status"
+    },
+    {
+      "$ref": "#/$defs/request_backup_discard"
+    },
+    {
+      "$ref": "#/$defs/request_backup_export"
+    },
+    {
+      "$ref": "#/$defs/request_backup_inspect"
+    },
+    {
+      "$ref": "#/$defs/request_backup_merge"
+    },
+    {
+      "$ref": "#/$defs/request_backup_merge_catalog"
+    },
+    {
+      "$ref": "#/$defs/request_backup_merge_preview"
+    },
+    {
+      "$ref": "#/$defs/request_backup_recoveries"
+    },
+    {
+      "$ref": "#/$defs/request_backup_restore"
+    },
+    {
+      "$ref": "#/$defs/request_backup_review_recovery"
+    },
+    {
+      "$ref": "#/$defs/request_backup_status"
+    },
+    {
+      "$ref": "#/$defs/request_cancel_auto_notes"
+    },
+    {
+      "$ref": "#/$defs/request_capabilities"
+    },
+    {
+      "$ref": "#/$defs/request_catalog"
+    },
+    {
+      "$ref": "#/$defs/request_collection_history"
+    },
+    {
+      "$ref": "#/$defs/request_collection_scope"
+    },
+    {
+      "$ref": "#/$defs/request_collection_scopes"
+    },
+    {
+      "$ref": "#/$defs/request_compose"
+    },
+    {
+      "$ref": "#/$defs/request_delete"
+    },
+    {
+      "$ref": "#/$defs/request_delete_recordings"
+    },
+    {
+      "$ref": "#/$defs/request_delete_snapshot"
+    },
+    {
+      "$ref": "#/$defs/request_discard_notes_revision"
+    },
+    {
+      "$ref": "#/$defs/request_export"
+    },
+    {
+      "$ref": "#/$defs/request_generate"
+    },
+    {
+      "$ref": "#/$defs/request_generate_preparation"
+    },
+    {
+      "$ref": "#/$defs/request_get"
+    },
+    {
+      "$ref": "#/$defs/request_get_preparation"
+    },
+    {
+      "$ref": "#/$defs/request_get_snapshot"
+    },
+    {
+      "$ref": "#/$defs/request_glossary"
+    },
+    {
+      "$ref": "#/$defs/request_list"
+    },
+    {
+      "$ref": "#/$defs/request_list_page"
+    },
+    {
+      "$ref": "#/$defs/request_meeting_header"
+    },
+    {
+      "$ref": "#/$defs/request_meeting_page"
+    },
+    {
+      "$ref": "#/$defs/request_notes_history"
+    },
+    {
+      "$ref": "#/$defs/request_notes_version"
+    },
+    {
+      "$ref": "#/$defs/request_preparations"
+    },
+    {
+      "$ref": "#/$defs/request_question_history"
+    },
+    {
+      "$ref": "#/$defs/request_recover_audio"
+    },
+    {
+      "$ref": "#/$defs/request_restore_trash"
+    },
+    {
+      "$ref": "#/$defs/request_restore_version"
+    },
+    {
+      "$ref": "#/$defs/request_retention_configure"
+    },
+    {
+      "$ref": "#/$defs/request_retention_preview"
+    },
+    {
+      "$ref": "#/$defs/request_retention_state"
+    },
+    {
+      "$ref": "#/$defs/request_retention_touch"
+    },
+    {
+      "$ref": "#/$defs/request_retry_auto_notes"
+    },
+    {
+      "$ref": "#/$defs/request_review_retry"
+    },
+    {
+      "$ref": "#/$defs/request_revise_notes"
+    },
+    {
+      "$ref": "#/$defs/request_save_glossary"
+    },
+    {
+      "$ref": "#/$defs/request_save_notes"
+    },
+    {
+      "$ref": "#/$defs/request_save_preparation"
+    },
+    {
+      "$ref": "#/$defs/request_save_saved_question"
+    },
+    {
+      "$ref": "#/$defs/request_save_template"
+    },
+    {
+      "$ref": "#/$defs/request_saved_questions"
+    },
+    {
+      "$ref": "#/$defs/request_suggest_terms"
+    },
+    {
+      "$ref": "#/$defs/request_templates"
+    },
+    {
+      "$ref": "#/$defs/request_transcript_delete_confirm"
+    },
+    {
+      "$ref": "#/$defs/request_transcript_delete_preview"
+    },
+    {
+      "$ref": "#/$defs/request_trash"
+    },
+    {
+      "$ref": "#/$defs/request_update_annotations"
+    },
+    {
+      "$ref": "#/$defs/request_update_metadata"
+    },
+    {
+      "$ref": "#/$defs/start"
+    },
+    {
+      "$ref": "#/$defs/audio"
+    },
+    {
+      "$ref": "#/$defs/control"
+    }
+  ]
+}

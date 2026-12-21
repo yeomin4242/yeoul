@@ -1,0 +1,16 @@
+.preferences-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); flex-shrink:0; gap:4px; margin:0 16px 12px; padding:4px; border-radius:var(--radius); background:var(--surface-input); }
+.preferences-tabs > button { min-height:48px; padding:8px 12px; font-size:var(--text-base); font-weight:400; color:var(--text-secondary); }
+.preferences-tabs > button[aria-selected=true] { color:var(--accent-text); background:var(--accent-surface); box-shadow:inset 0 0 0 1px var(--border-strong); font-weight:600; }
+.preferences-dialog .modal-heading { border-bottom:0; }
+.preferences-dialog .recording-tab-panel { padding:0; }
+.preferences-dialog .embedded-recording-settings { position:static; display:block; width:100%; max-width:none; max-height:none; margin:0; padding:0; border:0; border-radius:0; box-shadow:none; overflow:visible; scroll-padding:0; }
+.preferences-dialog .embedded-recording-settings .recording-settings-body { padding-top:0; }
+.preferences-dialog .embedded-recording-settings .recording-auxiliary-tools { padding-block:8px; }
+.preferences-dialog .recording-toggle-row .recording-toggle-label { color:var(--text-primary); }
+.preferences-dialog label.recording-language { display:flex; flex-direction:row; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; margin:0; padding:0 0 16px 32px; }
+.preferences-dialog label.recording-language > span:not(.select-control) { margin:0; }
+.preferences-dialog .capture-targets { display:flex; flex-wrap:wrap; gap:8px; }
+.preferences-dialog .recording-settings-body > p { margin-bottom:12px; }
+.preferences-dialog .recording-settings-body .capture-targets > button { flex:1 1 96px; }
+.preferences-dialog .recording-settings-body > button { min-height:48px; }
+@media (forced-colors:active) { .preferences-tabs > button[aria-selected=true] { border:2px solid Highlight; } }

@@ -1,0 +1,45 @@
+/* Content carries meaning; recurring acknowledgements and utilities stay quiet. */
+.action-feedback { display:flex; align-items:center; gap:8px; margin:8px 0; color:var(--text-secondary); font-size:var(--text-sm); line-height:1.5; }
+.action-feedback svg { flex-shrink:0; }
+:is(.template-preview,.template-manager,.loaded-question-info) > summary { display:flex; align-items:center; justify-content:center; width:48px; min-height:48px; padding:12px; list-style:none; border-radius:var(--radius); }
+:is(.template-preview,.template-manager,.loaded-question-info) > summary::-webkit-details-marker { display:none; }
+:is(.template-preview,.template-manager,.loaded-question-info)[open] > summary { color:var(--accent-text); background:var(--accent-surface); }
+:is(.template-preview,.template-manager,.loaded-question-info) > summary:is(:hover,:focus-visible) { background:var(--hover); }
+.document-actions .document-upload { min-width:48px; min-height:48px; padding:12px; }
+.question-source > button { min-width:48px; min-height:48px; padding:12px; }
+
+/* A speaker is introduced once per adjacent passage; every paragraph retains its semantic label. */
+.paragraph.continued { position:relative; padding-top:8px; }
+.paragraph.continued .caption-heading { min-height:0; height:0; margin-bottom:0; }
+.paragraph.continued .source-label { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.paragraph.continued .caption-tools-toggle { position:absolute; right:0; top:0; transform:translateY(-50%); }
+.paragraph.continued:has(.caption-actions-row:not([hidden])) .caption-heading { margin-bottom:16px; }
+@media (hover:none) { .paragraph.continued .caption-heading { height:32px; margin-bottom:8px; } .paragraph.continued .caption-tools-toggle { top:8px; transform:none; } }
+
+/* Reuse the input controls to show who is speaking without another status row. */
+.source-toggle:has(.live-source-number) { width:auto; min-width:48px; }
+.source-toggle:has(.live-source-number) > svg:not(.input-warning) { display:none; }
+.live-source-number { position:relative; display:inline-flex; align-items:center; justify-content:center; min-width:24px; min-height:24px; padding:4px; color:var(--accent-text); background:var(--accent-surface); border:1px solid var(--accent-text); border-radius:var(--radius); font-size:var(--text-base); font-weight:600; line-height:1; }
+.live-source-number.provisional,.speaker-number.provisional { border-style:dashed; }
+.live-origin { position:absolute; top:-4px; right:-8px; display:flex; align-items:center; justify-content:center; width:16px; height:16px; color:var(--text-secondary); background:var(--surface); border-radius:50%; }
+.live-origin > svg { width:12px; height:12px; }
+
+/* In the already-open meeting tools, the icon identifies each optional disclosure. */
+:is(.meeting-metadata,.context-snapshot,.personal-context-snapshot,.meeting-tools > details) > summary { display:flex; align-items:center; justify-content:center; gap:8px; width:fit-content; min-width:48px; min-height:48px; padding:12px; list-style:none; border-radius:var(--radius); color:var(--text-secondary); }
+:is(.meeting-metadata,.context-snapshot,.personal-context-snapshot,.meeting-tools > details) > summary::-webkit-details-marker { display:none; }
+:is(.meeting-metadata,.context-snapshot,.personal-context-snapshot,.meeting-tools > details)[open] > summary { color:var(--accent-text); background:var(--accent-surface); }
+:is(.meeting-metadata,.context-snapshot,.personal-context-snapshot,.meeting-tools > details) > summary:is(:hover,:focus-visible) { background:var(--hover); }
+/* Closed utilities form one compact row; only the chosen content takes a full row. */
+.detail-tools-body { display:flex; flex-wrap:wrap; align-items:flex-start; gap:8px; }
+.detail-tools-body > :is(.meeting-metadata,.context-snapshot,.personal-context-snapshot,.preparation-agenda,.meeting-tools) { flex:0 0 auto; margin:0; padding:0; border:0; min-width:0; }
+.detail-tools-body > details[open], .detail-tools-body > .meeting-tools:has(> details[open]) { flex-basis:100%; width:100%; }
+.detail-tools-body .meeting-metadata form { padding-top:12px; }
+/* The number itself opens its existing speaker editor, without another label or tool row. */
+.source-label > .speaker-manage { min-width:32px; min-height:32px; padding:4px; font-size:var(--text-sm); line-height:1.5; }
+.source-label > .speaker-manage:is(:hover,:focus-visible) { color:var(--accent-text); background:var(--accent-surface); }
+
+/* Multiple voices share one immutable evidence group, with ordinary paragraph spacing. */
+.library-caption-part + .library-caption-part { margin-top:24px; }
+
+/* Past speech has a clock and neutral surface, without an active speaking cue. */
+.live-source-number.recent { color:var(--text-secondary); background:var(--surface); border-color:var(--text-secondary); }

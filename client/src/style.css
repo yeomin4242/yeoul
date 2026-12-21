@@ -1,0 +1,54 @@
+/* Explicit cascade: defaults cannot outrank feature styles through selector specificity. */
+@layer tokens, base, features, controls, accessibility, responsive;
+@import "./styles/meeting-audio.css" layer(features);
+@import "./styles/tokens.css" layer(tokens);
+@import "./styles/base.css" layer(base);
+@import "./styles/captions.css" layer(features);
+@import "./styles/settings.css" layer(features);
+@import "./styles/library.css" layer(features);
+@import "./styles/action-groups.css" layer(features);
+@import "./styles/capture.css" layer(features);
+@import "./styles/notebook.css" layer(features);
+@import "./styles/archive.css" layer(features);
+@import "./styles/templates.css" layer(features);
+@import "./styles/questions.css" layer(features);
+@import "./styles/notes-revision.css" layer(features);
+@import "./styles/export.css" layer(features);
+@import "./styles/auto-notes.css" layer(features);
+@import "./styles/context.css" layer(features);
+@import "./styles/composer.css" layer(features);
+@import "./styles/preparations.css" layer(features);
+@import "./styles/documents.css" layer(features);
+@import "./styles/collection.css" layer(features);
+@import "./styles/suggestions.css" layer(features);
+@import "./styles/calendar.css" layer(features);
+@import "./styles/workbench.css" layer(features);
+@import "./styles/commands.css" layer(features);
+@import "./styles/quiet-controls.css" layer(features);
+@import "./styles/recording-settings.css" layer(features);
+@import "./styles/visual-focus.css" layer(features);
+@import "./styles/content-priority.css" layer(features);
+@import "./styles/focused-interface.css" layer(features);
+@import "./styles/window-tools.css" layer(features);
+@import "./styles/meeting-start.css" layer(features);
+@import "./styles/languages.css" layer(features);
+@import "./styles/diagnostics.css" layer(features);
+@import "./styles/retention.css" layer(features);
+@import "./styles/transcript-deletion.css" layer(features);
+@import "./styles/controls.css" layer(controls);
+@import "./styles/accessibility.css" layer(accessibility);
+@import "./styles/responsive.css" layer(responsive);
+
+@import "./styles/review.css" layer(features);
+@import "./styles/settings-library.css" layer(features);
+
+@import "./styles/help.css" layer(features);
+
+@import "./styles/settings-tabs.css" layer(features);
+
+@import "./styles/readability.css" layer(features);
+@import "./styles/polish/shell.css" layer(features);
+@import "./styles/polish/captions-workbench.css" layer(features);
+@import "./styles/polish/library-surfaces.css" layer(features);
+@import "./styles/polish/controls-filters.css" layer(features);
+@import "./styles/polish/theme-print.css" layer(features);

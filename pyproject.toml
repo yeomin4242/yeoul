@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "yeoul"
+version = "0.1.0"
+description = "On-device real-time multilingual meeting transcription, live translation, speaker tracking, and archive server for Apple Silicon."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    # Cross-platform server transport, storage, crypto & downloader core
+    "cryptography>=44.0",
+    "huggingface-hub>=1.0",
+    "numpy>=2.0",
+    "pillow>=11.0",
+    "psutil>=6.0",
+    "pyyaml>=6.0",
+    "regex>=2025.0",
+    "requests>=2.32",
+    "websockets>=15.0",
+    # Apple Silicon on-device inference & diarization runtime (auto-skipped on Linux CI)
+    "librosa>=1.0; sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "mlx>=0.30; sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "mlx-audio>=0.6; sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "mlx-lm>=0.30; sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "onnxruntime>=1.20; sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "sherpa-onnx>=1.12; sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "soundfile>=0.13; sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "torch>=2.6; sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "transformers>=5.0; sys_platform == 'darwin' and platform_machine == 'arm64'",
+]
+
+[project.scripts]
+yeoul = "server.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["server", "tools"]

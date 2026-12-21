@@ -1,0 +1,20 @@
+/* Content comes first; provenance and file details share compact visual groups. */
+.evidence-link { display:inline-flex; align-items:center; gap:8px; max-width:100%; text-align:left; }
+.evidence-link > svg, .evidence-kind > svg { flex-shrink:0; }
+.evidence-meeting { overflow-wrap:anywhere; }
+.evidence-kind { display:inline-flex; align-items:center; justify-content:center; min-height:48px; color:var(--text-secondary); }
+.export-panel fieldset { border:0; padding:0; }
+.export-content-choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-block:16px; }
+.export-panel label.export-content-choice { display:flex; flex-direction:row; flex-wrap:wrap; align-items:center; gap:8px; min-height:48px; margin:0; padding:12px; border:1px solid var(--border-strong); border-radius:var(--radius); cursor:pointer; }
+.export-content-choice:has(input:checked) { color:var(--accent-text); background:var(--accent-surface); }
+.export-content-choice > svg { flex-shrink:0; }
+.export-panel label.export-content-choice input { margin:0; }
+.export-content-choice:has(input:focus-visible) { outline:2px solid var(--focus-ring); outline-offset:2px; }
+.export-preview-button { display:inline-flex; align-items:center; gap:8px; min-height:48px; }
+.export-file-meta { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; margin-block:16px; color:var(--text-secondary); font-size:var(--text-sm); line-height:1.5; }
+.export-file-meta > span { display:inline-flex; align-items:center; gap:8px; overflow-wrap:anywhere; }
+.export-file-meta > .export-filename { flex-basis:100%; color:var(--text-primary); }
+@media (max-width:384px) { .large-text .export-content-choices { grid-template-columns:minmax(0,1fr); } }
+/* Keep the recording warning separate from the following capture selector at text zoom. */
+.snapshot-settings > .own-window-notice { margin-block:16px; }
+.snapshot-settings > button:has(> svg) { display:inline-flex; align-items:center; gap:8px; }

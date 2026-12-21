@@ -1,0 +1,5 @@
+.action-groups { margin-block: var(--space-3) var(--space-5); }
+.action-owner-filter { display: block; max-width: 100%; margin-bottom: var(--space-4); }
+.action-owner-group + .action-owner-group { margin-top: var(--space-5); }
+.notes-document .action-owner-group > :is(h3,h4,h5,h6) { margin: 0 0 var(--space-2); font-size: var(--text-base); font-weight: 600; color: var(--text-primary); }
+.action-owner-group > ul { margin-top: var(--space-2); }

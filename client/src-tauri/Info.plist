@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>회의에서 내 목소리를 실시간 자막으로 표시합니다. 오디오는 파일로 저장하지 않습니다.</string>
+	<key>NSScreenCaptureUsageDescription</key>
+	<string>회의 상대의 시스템 오디오를 자막으로 표시하고, 사용자가 켠 경우 공유 화면을 이미지로 저장합니다.</string>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>회의 상대의 시스템 오디오를 실시간 자막으로 표시합니다. 오디오는 저장하지 않습니다.</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Mac 캘린더의 예정 회의를 표시하고, 선택한 일정의 제목과 시각으로 회의를 준비합니다. 여울은 일정 조회만 사용합니다.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Mac 캘린더의 예정 회의를 표시하고, 선택한 일정의 제목과 시각으로 회의를 준비합니다. 여울은 일정 조회만 사용합니다.</string>
+</dict>
+</plist>

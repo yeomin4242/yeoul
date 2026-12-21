@@ -1,0 +1,35 @@
+# Local runtime state, credentials, models, SQLite archive, and virtualenvs
+work/
+.env
+.env.*
+!.env.example
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Local agent / workflow tooling
+.agents/
+_*/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.pytest_cache/
+
+# Node / Frontend
+client/node_modules/
+client/dist/
+client/*.tsbuildinfo
+
+# Rust / Tauri build artifacts
+client/src-tauri/target/
+client/src-tauri/binaries/
+client/src-tauri/gen/schemas/
+*.app
+*.dmg
+
+# macOS / OS
+.DS_Store
+Thumbs.db

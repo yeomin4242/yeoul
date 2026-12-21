@@ -1,0 +1,20 @@
+/* Retention is an archive tool; the reading surface gains no status row. */
+.archive-management-tools { display:flex; flex-wrap:wrap; align-items:flex-start; gap:8px; }
+.archive-management-tools > .archive-backup { flex:1 1 256px; min-width:0; }
+.transcript-retention { min-width:0; max-width:100%; }
+.transcript-retention:has(.retention-panel) { flex:1 1 100%; }
+.transcript-retention > button { min-width:48px; min-height:48px; padding:12px; }
+.retention-panel { padding-block:16px; min-width:0; overflow-wrap:anywhere; }
+.retention-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.retention-heading h2 { font-size:var(--text-lg); margin:0; }
+.retention-heading > button { min-width:48px; min-height:48px; }
+.retention-panel label:not(.check-label) { display:flex; flex-direction:column; gap:8px; margin-block:16px; }
+.retention-panel .select-control { width:100%; }
+.retention-panel p { line-height:1.65; font-size:var(--text-sm); }
+.retention-review { margin-block:24px; }
+.retention-review ul { padding:0; list-style:none; }
+.retention-review li { display:flex; flex-direction:column; gap:4px; padding-block:12px; border-bottom:1px solid var(--border); }
+.retention-review li > span { color:var(--text-secondary); font-size:var(--text-sm); }
+.retention-review .check-label { display:flex; align-items:flex-start; gap:12px; font-size:var(--text-base); line-height:1.65; margin-block:24px; }
+.retention-review input { flex-shrink:0; }
+.retention-panel [role=alert] { color:var(--warning-text); }

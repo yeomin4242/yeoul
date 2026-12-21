@@ -1,0 +1,17 @@
+.meeting-review,.offline-recovery {margin-block:1rem;max-width:100%;overflow-wrap:anywhere}
+.meeting-review summary,.offline-recovery summary {cursor:pointer;font-weight:600;padding-block:.5rem}
+.meeting-review ul,.offline-recovery ul {padding-inline-start:1.25rem;display:grid;gap:1rem}
+.meeting-review li,.offline-recovery li {min-width:0}
+.meeting-review li button,.offline-recovery li button {margin:.25rem;white-space:normal;max-width:100%}
+.timeline-playing {outline:2px solid var(--accent-text);outline-offset:3px}
+.meeting-audio:focus {outline:2px solid var(--accent-text);outline-offset:3px}
+
+.timeline-media {min-width:0;max-width:100%;margin-block:1rem}
+.timeline-media:focus {outline:2px solid var(--accent-text);outline-offset:3px}
+.timeline-selection {display:grid;gap:.5rem;min-width:0}
+.timeline-selection p {margin-block:.25rem}
+.timeline-screen {display:grid;justify-items:start;gap:.4rem;min-width:0}
+.timeline-screen img {display:block;width:100%;height:128px;object-fit:contain;object-position:left center;border-radius:var(--radius-small)}
+.timeline-screen button {white-space:normal;max-width:100%}
+.timeline-caption {min-width:0;overflow-wrap:anywhere}
+.timeline-excerpt {max-block-size:7.5em;overflow:auto;white-space:pre-wrap}

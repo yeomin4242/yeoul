@@ -1,0 +1,81 @@
+/* Keep optional evidence choices together, with native checkbox semantics. */
+.question-evidence-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 16px;
+}
+.question-evidence-choices label.recording-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  min-height: 48px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  color: var(--text-secondary);
+  background: var(--surface-input);
+  cursor: pointer;
+}
+.question-evidence-choices .recording-toggle:has(input:checked) {
+  color: var(--accent-text);
+  background: var(--accent-surface);
+}
+.question-evidence-choices .recording-toggle:has(input:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.question-evidence-choices .recording-toggle-state {
+  bottom: 0;
+  inset-inline-end: 0;
+  background: var(--surface-input);
+  border-radius: var(--radius);
+}
+.caption-input { display: inline-flex; align-items: center; }
+.preparation-agenda > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  min-height: 48px;
+  padding: 12px;
+  list-style: none;
+  border-radius: var(--radius);
+  color: var(--text-secondary);
+}
+.preparation-agenda > summary::-webkit-details-marker { display: none; }
+.preparation-agenda[open] > summary,
+.preparation-agenda > summary:is(:hover, :focus-visible) {
+  color: var(--accent-text);
+  background: var(--accent-surface);
+}
+.collection-scope-preview > details > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 12px;
+}
+
+/* Show the selected scope once; refresh is an adjacent action. */
+.collection-scope-controls { display:flex; align-items:center; gap:8px; margin-block:16px; min-width:0; }
+.collection-questions-wide .collection-scope-controls > label { flex:1; margin:0; }
+.collection-scope-controls .select-control { width:100%; }
+.collection-scope-controls > .collection-review,
+.archive-backup > .backup-trigger { display:inline-flex; align-items:center; justify-content:center; width:48px; min-height:48px; padding:12px; flex-shrink:0; }
+.backup-trigger[aria-expanded=true] { color:var(--accent-text); background:var(--accent-surface); }
+.archive-backup .backup-actions > button { display:inline-flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; }
+.backup-actions > button > svg { flex-shrink:0; }
+
+/* A single selected capture target replaces the label/select/action stack. */
+.capture-targets { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-block:16px; }
+.capture-targets > button { flex-direction:column; gap:8px; min-width:0; min-height:64px; padding:12px 8px; border:1px solid var(--border-strong); color:var(--text-secondary); font-size:var(--text-sm); font-weight:400; }
+.capture-targets > button[aria-pressed=true] { border-color:var(--accent-text); }
+.capture-preview-count { display:inline-flex; align-items:center; gap:8px; }
+.document-ocr-info { margin-block:12px; color:var(--text-secondary); font-size:var(--text-sm); }
+.document-ocr-info > summary { min-height:48px; padding-block:12px; cursor:pointer; }
+.large-text .capture-targets { grid-template-columns:minmax(0,1fr); }
+.large-text .capture-targets > button { flex-direction:row; justify-content:flex-start; }

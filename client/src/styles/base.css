@@ -1,0 +1,148 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: none;
+}
+button {
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  background: none;
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-3);
+  min-height: var(--control-height);
+  flex-shrink: 0;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-ui);
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 90ms ease;
+}
+button:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
+button svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+button:hover {
+  background: var(--hover);
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+button:disabled,
+select:disabled,
+input:disabled,
+textarea:disabled {
+  opacity: .6;
+  cursor: default;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-tertiary);
+  opacity: 1;
+}
+input:not([type=checkbox]):not([type=radio]),
+select,
+textarea {
+  min-width: 0;
+  max-width: 100%;
+  min-height: var(--control-height);
+  padding: 12px;
+  color: var(--text-primary);
+  background-color: var(--surface-input);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  font-size: var(--text-base);
+  line-height: var(--leading-ui);
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+input:not([type=checkbox]):not([type=radio]):hover:not(:disabled),
+select:hover:not(:disabled),
+textarea:hover:not(:disabled) {
+  border-color: var(--accent-border);
+}
+input:not([type=checkbox]):not([type=radio]):focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  border-color: var(--accent-border);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+select {
+  padding-right: 32px;
+}
+textarea {
+  resize: vertical;
+}
+input[type=checkbox],
+input[type=radio] {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  margin: 0;
+  accent-color: var(--accent-text);
+}
+fieldset {
+  min-width: 0;
+}
+legend {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+summary {
+  min-height: var(--control-compact);
+  cursor: pointer;
+  line-height: var(--leading-ui);
+}
+a {
+  color: var(--accent-text);
+  text-underline-offset: 4px;
+}
+:where(button, input, select, textarea, summary) {
+  scroll-margin-block: 16px;
+}
+:where(p, h1, h2, h3, h4, label, legend) {
+  overflow-wrap: anywhere;
+}
+:where(button:disabled, input:disabled, select:disabled, textarea:disabled) {
+  cursor: not-allowed;
+}
+:where(.composer-actions, .document-actions, .preparation-actions, .library-note-actions, .meeting-tools-body, .meeting-questions, .question-recipes, .collection-questions-wide, .library-editor, .document-preview) :where(button) {
+  background-color: var(--surface-raised);
+  color: var(--text-primary);
+}
+:where(.composer-actions, .document-actions, .preparation-actions, .library-note-actions, .meeting-tools-body, .meeting-questions, .question-recipes, .collection-questions-wide, .library-editor, .document-preview) :where(button:hover) {
+  background-color: var(--hover);
+}
+
+
+/* Document hierarchy and visual weight are independent of browser defaults. */
+:where(h1, h2, h3, h4, strong, b) { font-weight: var(--weight-semibold); }
+:where(time, .library-meta) { font-variant-numeric: tabular-nums; }

@@ -1,0 +1,21 @@
+.meeting-audio { border-top: 1px solid var(--border); padding-block: 20px; }
+.meeting-audio h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--text-lg); }
+.meeting-audio button { min-height: 44px; min-width: 44px; }
+.audio-track-list { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 8px; }
+.audio-track-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; }
+.audio-track-open { display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; padding: 10px 12px; }
+.audio-track-open[aria-pressed="true"] { outline: 2px solid var(--accent-text); outline-offset: -2px; }
+.audio-track-open small, .audio-gap { color: var(--text-secondary); font-size: var(--text-sm); }
+.audio-gap { grid-column: 1 / -1; padding-inline: 12px; }
+.audio-player { margin-block: 12px; }
+.audio-player-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.audio-player audio, .audio-player input { width: 100%; max-width: 100%; }
+.audio-player input { min-height: 44px; accent-color: var(--accent-text); }
+.audio-help { margin-top: 12px; font-size: var(--text-sm); color: var(--text-secondary); }
+.audio-help summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.audio-help p { line-height: 1.6; overflow-wrap: anywhere; }
+.audio-recording-indicator { display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: var(--text-sm); overflow-wrap: anywhere; }
+.audio-recording-indicator > span:first-child { color: var(--accent-text); }
+@media (max-width: 380px) { .audio-track-open { flex-direction: column; align-items: flex-start; gap: 4px; } }
+
+.audio-player-heading > span { min-width:0; overflow-wrap:anywhere; flex:1 1 128px; }

@@ -1,0 +1,22 @@
+/* The quiet starting surface has one clear title and one explicit start action. */
+.topbar { cursor:grab; }
+.topbar:active { cursor:grabbing; }
+.window-actions { cursor:default; }
+.window-drag-space { flex:1; align-self:stretch; }
+.meeting-start { width:100%; max-width:512px; margin-inline:auto; overflow-wrap:anywhere; }
+.meeting-start header { margin-bottom:32px; }
+.meeting-start-eyebrow { display:block; color:var(--text-secondary); font-size:var(--text-sm); margin-bottom:8px; }
+.meeting-start h1 { font-size:var(--text-2xl); line-height:1.5; font-weight:600; word-break:keep-all; margin:0 0 8px; }
+.meeting-start header p, .meeting-start-title p, .meeting-start-connect p { color:var(--text-secondary); font-size:var(--text-sm); line-height:1.65; margin:0; word-break:keep-all; }
+.meeting-start-title { margin-bottom:32px; }
+.meeting-start-title label { display:flex; align-items:baseline; flex-wrap:wrap; gap:8px; font-size:var(--text-base); font-weight:600; margin-bottom:8px; }
+.meeting-start-title label span { color:var(--text-secondary); font-size:var(--text-sm); font-weight:400; }
+.meeting-start-title input { width:100%; min-width:0; min-height:64px; padding:16px; font-size:var(--text-xl); }
+.meeting-start-title p { margin-top:8px; }
+.meeting-start-languages h2 { margin:0 0 8px; font-size:var(--text-base); line-height:1.5; font-weight:600; }
+.meeting-start-languages .language-selection-trigger { width:100%; border:1px solid var(--border-strong); background:var(--surface-input); justify-content:flex-start; min-height:48px; padding:12px 16px; }
+.meeting-start-languages .language-selection-trigger > span { min-width:0; white-space:normal; text-align:left; overflow-wrap:anywhere; }
+.meeting-start-languages .language-selection-trigger > svg:last-child { margin-inline-start:auto; flex-shrink:0; }
+.meeting-start-connect { margin-bottom:24px; padding:16px; background:var(--surface-raised); border-radius:var(--radius); }
+.meeting-start-connect button { margin-top:12px; }
+.is-landing .input-choice-label { font-size:var(--text-sm); }

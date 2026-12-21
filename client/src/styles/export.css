@@ -1,0 +1,66 @@
+.meeting-export {
+  margin-top: var(--space-5);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+.meeting-export > button {
+  color: var(--accent-text);
+}
+.export-panel fieldset {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  margin: var(--space-3) 0;
+  min-width: 0;
+}
+.export-panel legend {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+.export-panel label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-block: var(--space-3);
+  font-size: var(--text-base);
+  line-height: 1.6;
+}
+.export-panel label.check-label {
+  flex-direction: row;
+  align-items: center;
+  min-height: 48px;
+}
+.export-panel input[type=checkbox] {
+  flex-shrink: 0;
+}
+.export-panel select {
+  width: 100%;
+  background-color: var(--surface-raised);
+  padding: 8px 32px 8px 8px;
+}
+.export-prepared {
+  min-width: 0;
+}
+.export-prepared pre {
+  font: inherit;
+  font-size: var(--text-base);
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 384px;
+  overflow: auto;
+  background: var(--surface-input);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+}
+.export-prepared pre:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.export-panel [role=alert] {
+  font-size: var(--text-sm);
+  color: var(--warning-text);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}

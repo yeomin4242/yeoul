@@ -1,0 +1,50 @@
+/* Keep window utilities out of the reading hierarchy until explicitly opened. */
+.window-tools { position:relative; }
+.window-tools > summary { display:flex; align-items:center; justify-content:center; min-width:48px; min-height:48px; padding:12px; list-style:none; cursor:pointer; border-radius:var(--radius); }
+.window-tools > summary::-webkit-details-marker { display:none; }
+.window-tools[open] > summary { color:var(--text-primary); background:var(--surface-elevated); }
+.window-tools-panel {
+  position:absolute;
+  top:calc(100% + 8px);
+  inset-inline-end:0;
+  z-index:4;
+  width:256px;
+  max-width:calc(100vw - 32px);
+  max-height:calc(100dvh - 96px);
+  padding:8px;
+  overflow:auto;
+  overscroll-behavior:contain;
+  background:var(--surface-raised);
+  border:1px solid var(--border-strong);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow-5);
+}
+.window-actions .window-tools-panel > .window-tool-action {
+  display:grid;
+  grid-template-columns:20px minmax(0,1fr) 20px;
+  align-items:center;
+  justify-content:stretch;
+  gap:12px;
+  width:100%;
+  min-height:48px;
+  padding:12px;
+  text-align:start;
+  font-size:var(--text-base);
+  font-weight:400;
+  line-height:1.5;
+  color:var(--text-primary);
+  background:transparent;
+  border-radius:var(--radius-small);
+}
+.window-tools-panel > .window-tool-action > svg { color:var(--text-secondary); }
+.window-tool-label { min-width:0; overflow-wrap:anywhere; word-break:keep-all; }
+.window-tool-state { display:flex; align-items:center; justify-content:center; color:var(--accent-text); }
+.window-tools-panel > .window-tool-action[aria-pressed=true] > svg { color:var(--accent-text); }
+.window-actions .window-tools-panel > .window-tool-action:is(:hover,:focus-visible) { background:var(--hover); }
+.window-actions .window-tools-panel > .window-tool-minimize { margin-top:8px; border-top:1px solid var(--border); border-start-start-radius:0; border-start-end-radius:0; }
+.window-tools-panel .window-tool-action:focus-visible { outline-offset:-2px; }
+.settings .notice { display:flex; align-items:center; gap:8px; }
+.settings .notice > svg { flex-shrink:0; }
+.context-applied { display:flex; flex-wrap:wrap; align-items:center; gap:16px; }
+.context-applied > span:not(.sr-only) { display:inline-flex; align-items:center; gap:8px; }
+.term-disabled { display:inline-flex; margin-inline-start:8px; vertical-align:middle; }

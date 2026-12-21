@@ -1,0 +1,36 @@
+{
+  "default_engine": "cohere_asr",
+  "routes": {
+    "ko": "cohere_asr",
+    "en": "cohere_asr",
+    "vi": "cohere_asr",
+    "ru": "qwen_asr",
+    "km": "omni",
+    "bn": "omni"
+  },
+  "engines": {
+    "cohere_asr": {
+      "kind": "builtin",
+      "worker": "cohere_asr",
+      "role": "primary",
+      "auto_lid": true
+    },
+    "qwen_asr": {
+      "kind": "builtin",
+      "worker": "qwen_asr",
+      "role": "primary",
+      "auto_lid": true
+    },
+    "omni": {
+      "kind": "builtin",
+      "worker": "omni",
+      "role": "specialist",
+      "auto_lid": false,
+      "script_probe": true,
+      "lang_codes": {
+        "bn": "ben_Beng",
+        "km": "khm_Khmr"
+      }
+    }
+  }
+}

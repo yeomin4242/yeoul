@@ -1,0 +1,94 @@
+.note-templates {
+  min-width: 0;
+  flex: 1 1 256px;
+}
+.note-templates > label,
+.template-editor > label,
+.template-editor fieldset label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.note-templates select,
+.template-editor input,
+.template-editor textarea {
+  width: 100%;
+  background: var(--surface-input);
+  padding: 8px;
+}
+.template-editor textarea {
+  min-height: 96px;
+  resize: vertical;
+  line-height: 1.5;
+}
+.template-editor fieldset {
+  min-width: 0;
+  margin: 16px 0;
+  padding: 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+}
+.template-editor legend {
+  padding: 0 8px;
+}
+.template-editor label + label {
+  margin-top: 12px;
+}
+.template-preview,
+.template-manager {
+  margin-top: 12px;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+.template-preview summary,
+.template-manager summary {
+  min-height: 48px;
+  padding: 12px 0;
+  cursor: pointer;
+}
+.template-preview summary:focus-visible,
+.template-manager summary:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.template-preview p {
+  margin: 8px 0;
+  line-height: 1.65;
+}
+.template-preview ol,
+.template-manager ul {
+  padding-left: 24px;
+}
+.template-preview li,
+.template-manager li {
+  margin: 12px 0;
+}
+.template-manager li button {
+  margin-left: 8px;
+}
+
+.template-manager .archive-actions > button,
+.template-manager > button,
+.template-editor > button,
+.template-manager li button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:48px;
+  min-height:48px;
+}
+.template-snapshot { margin-top:12px; }
+.template-snapshot > summary {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:48px;
+  width:48px;
+  cursor:pointer;
+  list-style:none;
+  border-radius:var(--radius);
+}
+.template-snapshot > summary::-webkit-details-marker { display:none; }
+.template-snapshot[open] > summary { color:var(--accent-text); background:var(--accent-surface); }
+.template-snapshot > p { margin:8px 0; font-size:var(--text-sm); color:var(--text-secondary); }

@@ -1,0 +1,60 @@
+/* This layer owns shared select geometry; feature modules only own layout. */
+/* One select shape on both Chromium and macOS WKWebView. The chevron is a
+   decorative sibling, so contrast tools can resolve the opaque input surface. */
+.select-control {
+  display:inline-grid;
+  position:relative;
+  min-width:0;
+  max-width:100%;
+  vertical-align:middle;
+}
+.select-control>select {
+  width:100%;
+  min-height:var(--control-height);
+  padding-right:32px;
+}
+.select-control>svg {
+  position:absolute;
+  inset-inline-end:12px;
+  top:50%;
+  transform:translateY(-50%);
+  width:16px;
+  height:16px;
+  color:var(--text-secondary);
+  pointer-events:none;
+}
+.select-control:has(select:disabled)>svg {opacity:.6;}
+/* A select wrapper must not inherit descriptive label-span typography. */
+.settings .select-control { display:inline-grid; margin:0; font-size:inherit; float:none; }
+.select-control > select {
+  padding-inline-end: var(--space-6);
+  line-height: 1.5;
+  font-weight: 400;
+}
+:is(.primary, .start, .library-primary):not(:disabled):active {
+  background: var(--action-pressed);
+}
+:where(a, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+/* Native hidden semantics must win over feature flex/grid declarations. */
+[hidden] { display: none !important; }
+
+
+/* Keep labels readable when text grows; controls expand vertically instead of clipping. */
+.select-control > select { height: auto; }
+button[aria-pressed=true]:where(:not(.primary):not(.start):not(.library-primary):not(.settings-input-toggle):not(.window-tool-action)) {
+  color: var(--accent-text);
+  background-color: var(--accent-surface);
+}
+.library-row-actions button[aria-pressed=true] {
+  color: hsl(42 95% 77%);
+  background-color: hsl(42 30% 16%);
+  border-color: hsla(42, 74%, 56%, 0.5);
+}
+:root[data-theme="light"] .library-row-actions button[aria-pressed=true] {
+  color: hsl(36 88% 36%);
+  background-color: hsl(44 92% 92%);
+  border-color: hsla(38, 76%, 48%, 0.5);
+}

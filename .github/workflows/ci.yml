@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api-contract:
+    name: API Contract
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify API contract & RPC handler parity
+        run: python3 tools/generate_api_contract.py --check
+
+  server-tests:
+    name: Python Server Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - name: Sync dependencies with uv
+        run: uv sync --frozen
+      - name: Run Python unit & contract test suite
+        run: uv run yeoul test
+
+  frontend-tests:
+    name: Frontend Tests & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install frontend dependencies
+        run: npm ci
+      - name: Check styles & API contract
+        run: npm run prebuild
+      - name: Run Vitest unit suite
+        run: npm test
+      - name: Type-check & production Vite build
+        run: npm run build
+
+  rust-macos-tests:
+    name: Rust & Swift Native Tests (macOS)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: client/src-tauri
+      - name: Verify zero compiler warnings & run Rust unit tests
+        working-directory: client/src-tauri
+        env:
+          RUSTFLAGS: "-D warnings"
+        run: cargo test --lib

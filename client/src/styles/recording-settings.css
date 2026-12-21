@@ -1,0 +1,106 @@
+/* Recording settings use a single reading column; no tiles or nested toggle grids. */
+.snapshot-settings {
+  bottom:auto;
+  padding:0;
+  max-height:calc(100% - 32px);
+  overscroll-behavior:contain;
+  scroll-padding-block:80px 24px;
+}
+.snapshot-settings .capture-panel-heading {
+  position:sticky;
+  top:0;
+  z-index:2;
+  margin:0;
+  padding:12px 16px;
+  background:var(--surface-raised);
+  border-bottom:1px solid var(--border);
+  color:var(--text-primary);
+}
+.capture-panel-heading > button { width:48px; padding:12px; color:var(--text-secondary); }
+.recording-settings-body { padding:8px 16px 16px; }
+.recording-primary-options { display:flex; flex-direction:column; gap:0; margin:0; }
+.recording-primary-options > .recording-preference { display:block; min-width:0; margin:0; padding:0; }
+.recording-primary-options > .recording-preference + .recording-preference { border-top:1px solid var(--border); }
+:is(.snapshot-settings,.preferences-dialog) label.recording-toggle-row {
+  position:relative;
+  width:100%;
+  display:grid;
+  grid-template-columns:24px minmax(0,1fr) 48px;
+  align-items:center;
+  gap:12px;
+  min-height:64px;
+  margin:0;
+  padding:16px 0;
+  border:0;
+  border-radius:var(--radius-small);
+  color:var(--text-primary);
+  cursor:pointer;
+}
+.recording-toggle-row .recording-toggle-icon { align-items:center; justify-content:center; color:var(--text-secondary); }
+.recording-toggle-row .recording-toggle-icon > svg { width:20px; height:20px; flex-shrink:0; }
+.recording-toggle-copy { display:flex; flex-direction:column; gap:4px; min-width:0; }
+.recording-toggle-label { font-size:var(--text-base); font-weight:600; line-height:1.5; word-break:keep-all; overflow-wrap:anywhere; }
+.recording-toggle-description { color:var(--text-tertiary); font-size:var(--text-sm); line-height:1.5; word-break:keep-all; overflow-wrap:anywhere; }
+.recording-switch {
+  display:flex;
+  align-items:center;
+  justify-self:end;
+  width:48px;
+  height:32px;
+  padding:4px;
+  border:0;
+  box-shadow:inset 0 0 0 1px var(--border-strong);
+  border-radius:32px;
+  background:var(--surface-input);
+  pointer-events:none;
+}
+.recording-switch-thumb { display:flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:50%; color:var(--primary-800); background:var(--text-secondary); }
+.recording-toggle-row:has(input:checked) .recording-switch { background:var(--action); box-shadow:inset 0 0 0 1px var(--accent-text); }
+.recording-toggle-row:has(input:checked) .recording-switch-thumb { margin-inline-start:auto; background:var(--action-text); }
+.recording-toggle-row:has(input:not(:disabled)):hover { background:var(--surface-elevated); }
+.recording-toggle-row:has(input:focus-visible) { outline:2px solid var(--focus-ring); outline-offset:4px; }
+.snapshot-settings label.recording-language {
+  display:flex;
+  flex-direction:row;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px 16px;
+  margin:0;
+  padding:0 0 16px 32px;
+  color:var(--text-secondary);
+  font-size:var(--text-sm);
+}
+.recording-language .select-control { flex:1 1 128px; max-width:192px; }
+.recording-language .select-control > select { font-size:var(--text-sm); }
+.snapshot-settings .recording-auxiliary-tools {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:flex-start;
+  gap:8px;
+  margin:0;
+  padding:12px 16px;
+  border-top:1px solid var(--border);
+}
+.recording-auxiliary-tools > :is(details,button) { margin:0; border:0; padding:0; }
+.recording-auxiliary-tools > details > summary,
+.recording-auxiliary-tools > button { display:flex; align-items:center; justify-content:center; width:48px; min-height:48px; padding:12px; list-style:none; border-radius:var(--radius); color:var(--text-secondary); cursor:pointer; }
+.recording-auxiliary-tools > details > summary::-webkit-details-marker { display:none; }
+.recording-auxiliary-tools > details[open] { flex-basis:100%; min-width:0; }
+.recording-auxiliary-tools > details[open] > summary { color:var(--accent-text); background:var(--accent-surface); }
+.recording-auxiliary-tools > details > summary:is(:hover,:focus-visible) { background:var(--hover); }
+.recording-auxiliary-tools .context-settings-body,
+.recording-auxiliary-tools .participant-notice > div { padding-top:16px; }
+.recording-settings-body > button { display:inline-flex; align-items:center; gap:8px; margin-top:12px; color:var(--accent-text); }
+.recording-settings-body > .capture-targets { margin-bottom:0; }
+.recording-settings-body .capture-targets > button { word-break:keep-all; }
+.large-text .snapshot-settings .recording-language { padding-inline-start:0; }
+.large-text .snapshot-settings .recording-language .select-control { max-width:none; }
+@media (forced-colors:active) {
+  .recording-switch { border:1px solid ButtonText; box-shadow:none; background:Canvas; }
+  .recording-toggle-row:has(input:checked) .recording-switch { border-color:Highlight; background:Highlight; }
+  .recording-switch-thumb { width:16px; height:16px; background:ButtonText; }
+  .recording-toggle-row:has(input:checked) .recording-switch-thumb { background:HighlightText; color:Highlight; }
+}
+
+.recording-auxiliary-tools > .tool-help:not([open]) { margin-inline-start:auto; }

@@ -1,0 +1,225 @@
+.preparation-tabs,
+.preparation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.preparation-tabs {
+  flex-shrink: 0;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.preparation-tabs button[aria-pressed=true] {
+  background: var(--accent-surface);
+  color: var(--accent-text);
+}
+.preparations-pane {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+.preparations-pane[hidden] {
+  display: none;
+}
+.preparations-workspace {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px;
+  line-height: 1.65;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+.preparations-workspace label:not(.check-label) {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-block: 16px;
+  min-width: 0;
+}
+.preparations-workspace fieldset {
+  min-width: 0;
+  margin-block: 24px;
+  border: 0;
+  border-top: 1px solid var(--border);
+  padding: 16px 0 0;
+}
+.preparations-workspace legend {
+  max-width: 100%;
+  white-space: normal;
+}
+.preparations-workspace input:not([type=checkbox]),
+.preparations-workspace textarea,
+.preparations-workspace select {
+  width: 100%;
+  background: var(--surface-input);
+}
+.preparations-workspace textarea {
+  min-height: 192px;
+  resize: vertical;
+  line-height: 1.65;
+}
+.preparations-workspace button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.preparation-list {
+  padding: 0;
+  list-style: none;
+}
+.preparation-list button {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.preparation-list li {
+  margin-block: 8px;
+}
+.preparation-list span,
+.preparation-editor small {
+  display: block;
+  color: var(--text-tertiary);
+  font-size: var(--text-xs);
+}
+.preparation-editor h2 {
+  font-size: var(--text-xl);
+  margin-block: 24px 16px;
+}
+.preparation-editor .check-label {
+  min-height: 48px;
+  align-items: flex-start;
+  margin-block: 8px;
+}
+.preparation-brief {
+  margin-top: 24px;
+}
+.preparation-brief li {
+  margin-block: 24px;
+}
+.preparation-brief blockquote {
+  margin: 8px 0 16px;
+  padding-left: 16px;
+  border-left: 2px solid var(--border-strong);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text-secondary);
+}
+.preparation-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.preparation-agenda {
+  flex-shrink: 0;
+  font-size: var(--text-sm);
+  min-width: 0;
+}
+.preparation-agenda > summary {
+  cursor: pointer;
+  min-height: 40px;
+  padding: 8px 24px;
+  overflow-wrap: anywhere;
+}
+.preparation-agenda > summary:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -4px;
+}
+.preparation-agenda > p {
+  margin: 8px 24px;
+}
+.selected-preparation {
+  flex-shrink: 0;
+  padding: 16px 24px;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+.selected-preparation .preparation-agenda > summary {
+  padding-inline: 0;
+}
+.selected-preparation .preparation-agenda > p {
+  margin-inline: 0;
+}
+.window:not(.has-library):has(.preparation-agenda[open]) {
+  overflow-y: auto;
+}
+.window:not(.has-library):has(.preparation-agenda[open]) > .meeting-surface {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  flex-shrink: 0;
+}
+.window:not(.has-library):has(.preparation-agenda[open]) .reader {
+  flex: none;
+  height: 50vh;
+  min-height: 256px;
+}
+.window:not(.has-library):has(.preparation-agenda[open]) > .modal-backdrop {
+  position: fixed;
+  inset: 0;
+}
+.preparation-source-list {
+  max-height: 384px;
+  overflow: auto;
+  padding: 4px;
+  min-width: 0;
+}
+.preparation-editor:focus {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+.selected-preparation:focus {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -4px;
+}
+.window:not(.has-library):has(.selected-preparation) {
+  overflow-y: auto;
+}
+.window:not(.has-library):has(.selected-preparation) > .meeting-surface {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  flex-shrink: 0;
+}
+.window:not(.has-library):has(.selected-preparation) .reader {
+  flex: none;
+  height: 50vh;
+  min-height: 256px;
+}
+.window:not(.has-library):has(.selected-preparation) > .modal-backdrop {
+  position: fixed;
+  inset: 0;
+}
+
+/* Keep titles and content primary; quiet metadata never repeats a title. */
+.preparation-list .preparation-list-meta { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.preparation-list-meta:has(> .sr-only):not(:has(> svg)) { display:none; }
+.preparation-actions > button { min-height:48px; }
+.preparation-draft-state { display:flex; align-items:center; min-height:24px; }
+
+/* The agenda is the task; source selection and quoted evidence open on demand. */
+.preparation-references { margin:24px 0; }
+.preparation-references > summary,
+.preparation-brief-sources > summary {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:48px;
+  padding:12px 0;
+  cursor:pointer;
+  list-style:none;
+  color:var(--text-secondary);
+}
+.preparation-references > summary::-webkit-details-marker,
+.preparation-brief-sources > summary::-webkit-details-marker { display:none; }
+.preparation-references > summary > svg:last-child { margin-inline-start:auto; }
+.preparation-references[open] > summary > svg:last-child { transform:rotate(180deg); }
+.preparations-workspace .preparation-references > fieldset { border:0; padding:0; margin:8px 0 0; }
+.preparation-references .reference-count { color:var(--text-primary); }
+.preparation-brief h3 { margin-bottom:8px; font-size:var(--text-base); }
+.preparation-brief-sources[open] > summary { color:var(--accent-text); }
+.preparation-brief-sources > div { margin-top:8px; }

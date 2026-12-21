@@ -1,0 +1,35 @@
+/* Text identifies the task; familiar controls convey repeatable actions and state. */
+.settings .input-settings { margin-top:16px; padding-top:16px; }
+.settings .input-settings > div { grid-template-columns:48px minmax(0,1fr); justify-content:start; gap:16px; }
+.input-setting-toggle { position:relative; width:48px; min-height:48px; padding:12px; border:1px solid var(--border-strong); }
+.input-setting-check { display:flex; position:absolute; inset-inline-end:0; bottom:0; width:16px; height:16px; align-items:center; justify-content:center; }
+.settings .input-settings .select-control { width:100%; }
+.settings .accessibility-settings { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; }
+.settings .accessibility-settings > button { display:flex; align-items:center; gap:8px; min-height:48px; }
+.settings .accessibility-settings > label { display:flex; align-items:center; flex:1; flex-wrap:wrap; gap:8px; margin:0; }
+.settings .accessibility-settings > label > .select-control { flex:1; min-width:96px; }
+.settings .modal-heading { margin-bottom:16px; }
+.settings .settings-bottom { margin-top:16px; }
+.suggestion-settings-row { flex-wrap:wrap; justify-content:start; }
+.suggestion-settings-row > .check-label { flex:1; }
+.suggestion-settings-row .icon-help { margin:0; }
+.suggestion-settings-row .icon-help[open] { flex-basis:100%; }
+.suggestion-settings-row .icon-help > div { padding:8px 0; }
+.placement-choice { position:relative; align-items:center; justify-content:center; min-height:128px; }
+.placement-selected { position:absolute; top:8px; inset-inline-end:8px; display:flex; align-items:center; justify-content:center; width:24px; height:24px; color:var(--accent-text); }
+:is(.meeting-suggestion-banner,.suggestion-toast-actions) button { min-height:48px; padding:12px; display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+.meeting-suggestion-banner > p { margin-block:8px 16px; }
+.meeting-suggestion-banner strong { font-size:var(--text-base); }
+
+.settings .accessibility-settings > .icon-help { margin:0; }
+.settings .accessibility-settings > .icon-help[open] { flex-basis:100%; }
+/* Reserve room for the selected value before secondary actions wrap. */
+.settings .accessibility-settings > label { flex:1 1 192px; min-width:0; }
+.settings .accessibility-settings > label > .select-control { flex:1 1 96px; }
+.large-text .settings .accessibility-settings > label { flex-basis:100%; align-items:stretch; }
+.large-text .settings .accessibility-settings > label > .select-control { flex:none; width:100%; }
+
+.recording-toggle:has(input:disabled) { opacity:.6; cursor:default; }
+.recording-toggle:has(input:focus-visible) { outline:2px solid var(--focus-ring); outline-offset:2px; }
+.recording-toggle-icon { display:flex; }
+.recording-toggle-state { position:absolute; bottom:4px; inset-inline-end:4px; display:flex; pointer-events:none; }
