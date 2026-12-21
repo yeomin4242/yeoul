@@ -80,6 +80,21 @@ def main() -> None:
     target = 'aarch64-apple-darwin' if is_arm64 else 'x86_64-apple-darwin'
     arch_label = 'arm64' if is_arm64 else 'x86_64'
 
+    # Strip empty signing/notarization env vars (e.g. unset GitHub Actions secrets)
+    # so Tauri CLI does not override --config signingIdentity with an empty string.
+    build_env = os.environ.copy()
+    for key in (
+        'APPLE_SIGNING_IDENTITY',
+        'APPLE_ID',
+        'APPLE_PASSWORD',
+        'APPLE_TEAM_ID',
+        'APPLE_API_KEY',
+        'APPLE_API_ISSUER',
+        'APPLE_API_KEY_PATH',
+    ):
+        if not build_env.get(key, '').strip():
+            build_env.pop(key, None)
+
     # Build the .app bundle via Tauri (avoid Tauri's AppleScript Finder DMG step in headless CI)
     override = json.dumps({
         'bundle': {
@@ -90,6 +105,7 @@ def main() -> None:
     subprocess.run(
         ['npm', 'run', 'tauri', '--', 'build', '--target', target, '--config', override],
         cwd=CLIENT,
+        env=build_env,
         check=True,
     )
 
