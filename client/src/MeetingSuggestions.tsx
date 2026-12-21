@@ -348,17 +348,20 @@ export function MeetingSuggestionToast() {
       setBusy(false);
     }
   };
+  const escapeState = useRef({ proposal, busy, action });
+  escapeState.current = { proposal, busy, action };
 
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !event.isComposing && proposal && !busy) {
+      const current = escapeState.current;
+      if (event.key === "Escape" && !event.isComposing && current.proposal && !current.busy) {
         event.preventDefault();
-        void action("dismiss");
+        void current.action("dismiss");
       }
     };
     document.addEventListener("keydown", key);
     return () => document.removeEventListener("keydown", key);
-  }, [proposal?.id, busy]);
+  }, []);
 
   return (
     <main className="meeting-suggestion-toast">
