@@ -13,8 +13,8 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/latest/download/Yeoul-Captions-macOS-arm64.dmg">
-    <img src="https://img.shields.io/badge/Download_for_macOS-Apple_Silicon_.dmg-0F172A?style=for-the-badge&logo=apple&logoColor=white" alt="Download Yeoul Captions for macOS (.dmg)" />
+  <a href="../../releases/latest/download/Yeoul-macOS-arm64.dmg">
+    <img src="https://img.shields.io/badge/Download_for_macOS-Apple_Silicon_.dmg-0F172A?style=for-the-badge&logo=apple&logoColor=white" alt="Download Yeoul for macOS (.dmg)" />
   </a>
   &nbsp;
   <a href="../../releases">
@@ -36,11 +36,11 @@
 
 ### 1. Install the macOS App
 
-Download [**Yeoul-Captions-macOS-arm64.dmg**](../../releases/latest/download/Yeoul-Captions-macOS-arm64.dmg), open it, and drag **Yeoul Captions.app** into **Applications**.
+Download [**Yeoul-macOS-arm64.dmg**](../../releases/latest/download/Yeoul-macOS-arm64.dmg), open it, and drag **Yeoul.app** into **Applications**.
 
 ```bash
 # First launch only (if running an unsigned release build)
-xattr -cr "/Applications/Yeoul Captions.app"
+xattr -cr "/Applications/Yeoul.app"
 ```
 
 ### 2. Install Local Models & Start the Server

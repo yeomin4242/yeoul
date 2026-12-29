@@ -159,6 +159,7 @@ class RetentionManagement:
                     self.db.execute('UPDATE '+table+' SET data=? WHERE meeting_id=? AND revision=?',(json.dumps(state,ensure_ascii=False),identity,row['revision']))
             self.db.execute('UPDATE meeting_annotations SET revision=revision+1 WHERE meeting_id=?',(identity,))
             self.db.execute("UPDATE auto_notes_jobs SET state='cancelled',error='전사가 삭제되어 자동 정리를 중단했습니다.',updated_at=?,revision=revision+1 WHERE meeting_id=? AND state IN ('awaiting','queued','running','failed')",(now,identity))
+            self.db.execute('DELETE FROM retranscribe_backups WHERE meeting_id=?',(identity,))
             if selected_rows is None:
                 self.db.execute('DELETE FROM offline_recoveries WHERE meeting_id=?',(identity,))
                 self.db.execute('DELETE FROM review_gaps WHERE meeting_id=?',(identity,))

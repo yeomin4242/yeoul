@@ -364,6 +364,12 @@ class CaptionServer:
                 session.event('recording.error',error='서버 보관함을 사용할 수 없어 음성을 저장하지 못했습니다.')
             profile_applied=False
             session.annotation_scope = meeting_id or session.identity
+            session._profile_library = self.library
+            session._profile_meeting_id = meeting_id
+            try:
+                session.voice_profiles = await storage_call(self.library, 'voice_profile_vectors')
+            except Exception:
+                session.voice_profiles = []
             if meeting_id:
                 session.annotations = await storage_call(self.library, 'annotations', meeting_id)
                 try:

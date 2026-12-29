@@ -177,3 +177,18 @@ def messages(rows,text,source,target):
         # no explicit subject pairs, so prepared prefixes contain no role data.
         result[0]={**result[0],'content':result[0]['content']+PREDICATE_SUBJECT_INSTRUCTION}
     return result
+
+
+_MIXED_HANGUL_LOWER_LATIN = re.compile(r'[가-힣]([a-z]{2,})')
+
+
+def has_mixed_script_glitch(source, translated, source_lang, target_lang):
+    """Detect BPE fused Hangul+lowercase-Latin glitches like '얼ready' in Korean output."""
+    if not isinstance(translated, str) or not translated:
+        return False
+    if target_lang not in ('ko', 'Korean'):
+        return False
+    if source_lang not in ('en', 'English'):
+        return False
+    return bool(_MIXED_HANGUL_LOWER_LATIN.search(translated))
+

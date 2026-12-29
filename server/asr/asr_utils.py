@@ -4,6 +4,17 @@ import re
 import numpy as np
 
 
+def highpass_rumble(wave, cutoff_hz=85.0, sample_rate=16000):
+    """Remove sub-vocal DC offset and low-frequency fan/HVAC rumble without ringing."""
+    if len(wave) < 512 or not np.any(wave):
+        return wave
+    spectrum = np.fft.rfft(wave.astype(np.float32, copy=False))
+    freqs = np.fft.rfftfreq(len(wave), 1.0 / sample_rate)
+    mask = 1.0 / np.sqrt(1.0 + (cutoff_hz / np.maximum(freqs, 1e-6)) ** 4)
+    mask[0] = 0.0
+    return np.fft.irfft(spectrum * mask, n=len(wave)).astype(np.float32)
+
+
 def quiet_normalize(wave):
     """Apply bounded gain recovery for quiet, independently confirmed speech."""
     if not len(wave):

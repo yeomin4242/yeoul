@@ -49,12 +49,13 @@ def _extract_words(output):
     return words
 
 
-def _slice_owned_words(words, left_s, owned_s):
+def _slice_owned_words(words, left_s, owned_s, *, has_right_context=False):
     """Select words whose midpoint falls inside the owned interval [left_s, left_s + owned_s]."""
     owned = []
+    right_limit = left_s + owned_s + (0.0 if has_right_context else 0.05)
     for w in words:
         mid = 0.5 * (w['start_s'] + w['end_s'])
-        if mid >= left_s and w['start_s'] < left_s + owned_s + 0.05:
+        if left_s <= mid < right_limit and (not has_right_context or w['start_s'] < left_s + owned_s):
             start = max(0.0, w['start_s'] - left_s)
             end = min(owned_s, max(start, w['end_s'] - left_s))
             owned.append({
@@ -75,25 +76,32 @@ def transcribe(model, waveform, request, check_cancel):
         raise ValueError('Unsupported Cohere ASR candidates')
 
     left_frames = int(request.get('left_context_frames') or 0)
-    if left_frames < 0 or left_frames >= len(waveform):
-        raise ValueError('Invalid left_context_frames')
-    owned_frames = len(waveform) - left_frames
+    right_frames = int(request.get('right_context_frames') or 0)
+    if left_frames < 0 or right_frames < 0 or left_frames + right_frames >= len(waveform):
+        raise ValueError('Invalid context frames')
+    owned_frames = len(waveform) - left_frames - right_frames
+    has_context = left_frames > 0 or right_frames > 0
     duration = len(waveform) / 16000
-    cap = min(512, max(48, math.ceil(duration * 24)))
+    cap = min(768, max(48, math.ceil(duration * 24)))
+    from .asr_utils import highpass_rumble, quiet_normalize
+    waveform = highpass_rumble(waveform)
     input_gain = 1.0
     if request.get('quiet_boost') is True:
-        from .asr_utils import quiet_normalize
         waveform, input_gain = quiet_normalize(waveform)
 
-    want_align = bool(request.get('align_sentences') is True or left_frames > 0)
+    want_align = bool(request.get('align_sentences') is True or has_context)
     check_cancel()
     begin = time.perf_counter()
+
+    transcript_mode = request.get('transcript_mode', 'clean')
+    if transcript_mode not in ('clean', 'verbatim'):
+        transcript_mode = 'clean'
 
     def _run(lang_arg, align):
         return model.generate(
             waveform,
             language=lang_arg,
-            transcript_mode='verbatim',
+            transcript_mode=transcript_mode,
             max_tokens=cap,
             word_timestamps=align,
         )
@@ -103,10 +111,10 @@ def transcribe(model, waveform, request, check_cancel):
     raw_text = (getattr(out, 'text', '') or '').strip()
     words = _extract_words(out) if want_align else []
 
-    if left_frames > 0:
+    if has_context:
         left_s = left_frames / 16000
         owned_s = owned_frames / 16000
-        owned_words = _slice_owned_words(words, left_s, owned_s)
+        owned_words = _slice_owned_words(words, left_s, owned_s, has_right_context=right_frames > 0)
         value = ' '.join(w['word'] for w in owned_words).strip()
         words = owned_words
     else:
@@ -121,10 +129,10 @@ def transcribe(model, waveform, request, check_cancel):
         check_cancel()
         raw_text = (getattr(out, 'text', '') or '').strip()
         words = _extract_words(out) if want_align else []
-        if left_frames > 0:
+        if has_context:
             left_s = left_frames / 16000
             owned_s = owned_frames / 16000
-            words = _slice_owned_words(words, left_s, owned_s)
+            words = _slice_owned_words(words, left_s, owned_s, has_right_context=right_frames > 0)
             value = ' '.join(w['word'] for w in words).strip()
         else:
             value = raw_text
@@ -160,6 +168,6 @@ def transcribe(model, waveform, request, check_cancel):
         'first_visible_text_s': elapsed if value else None,
         'repetition_rejected': rejected,
         'input_gain': input_gain,
-        **({'audio_prefix_frames': owned_frames, 'audio_prefix_s': owned_frames / 16000} if left_frames > 0 else {}),
+        **({'audio_prefix_frames': owned_frames, 'audio_prefix_s': owned_frames / 16000} if has_context else {}),
         **extra,
     }

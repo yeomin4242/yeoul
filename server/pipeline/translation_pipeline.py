@@ -191,6 +191,9 @@ class TranslationPipelineMixin:
             job.created=retry_from.created
             job.parts_retry=retry_from.parts_retry+(retry_kind=='parts')
             job.worker_retry=retry_from.worker_retry+(retry_kind=='worker')
+            job.glitch_retry=retry_from.glitch_retry+(retry_kind=='glitch')
+            if retry_kind=='glitch':
+                job.temperature=0.2
         if final:
             for part in caption.parts:part.update(translation='',status='translation_pending')
         caption.desired = job
@@ -366,6 +369,14 @@ class TranslationPipelineMixin:
                     job.status = 'empty_translation' if not job.output else ('truncated' if result.get('truncated') else 'ok')
                     continue
                 caption.translation = result['text'].strip()
+                if (job.final and not job.parts and not job.glitch_retry and not result.get('truncated')
+                        and caption.translation and self.translation_remaining(job) > 0):
+                    from server.translation.translation_fidelity import has_mixed_script_glitch
+                    if has_mixed_script_glitch(job.text, caption.translation, caption.language, caption.target):
+                        job.completed = True
+                        self.event('translation.retrying', caption, reason='mixed_script_glitch', translation_revision=job.revision)
+                        self.schedule_translation(caption, job.text, True, retry_from=job, retry_kind='glitch')
+                        continue
                 if job.parts:
                     translated=result.get('parts');statuses=result.get('part_statuses',[])
                     if not isinstance(translated,list) or len(translated)!=len(caption.parts) or any(not isinstance(t,str) for t in translated):raise ValueError('Translation part mismatch')

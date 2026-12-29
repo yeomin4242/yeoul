@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/latest/download/Yeoul-Captions-macOS-arm64.dmg">
+  <a href="../../releases/latest/download/Yeoul-macOS-arm64.dmg">
     <img src="https://img.shields.io/badge/Download_for_macOS-Apple_Silicon_.dmg-0F172A?style=for-the-badge&logo=apple&logoColor=white" alt="macOS용 여울 다운로드 (.dmg)" />
   </a>
   &nbsp;
@@ -36,11 +36,11 @@
 
 ### 1. macOS 앱 설치
 
-[**Yeoul-Captions-macOS-arm64.dmg**](../../releases/latest/download/Yeoul-Captions-macOS-arm64.dmg)를 내려받아 연 뒤 **Yeoul Captions.app**을 **Applications** 폴더로 끌어다 놓습니다.
+[**Yeoul-macOS-arm64.dmg**](../../releases/latest/download/Yeoul-macOS-arm64.dmg)를 내려받아 연 뒤 **Yeoul.app**을 **Applications** 폴더로 끌어다 놓습니다.
 
 ```bash
 # 공증되지 않은 릴리스 빌드 최초 실행 시 한 번만 실행
-xattr -cr "/Applications/Yeoul Captions.app"
+xattr -cr "/Applications/Yeoul.app"
 ```
 
 ### 2. 로컬 모델 설치 및 서버 실행

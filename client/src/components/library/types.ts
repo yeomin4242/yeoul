@@ -70,6 +70,7 @@ export interface MeetingDetail extends MeetingSummary {
   transcript_storage?: { deleted_at: number; erased_through_ordinal: number; revision?: number };
   snapshots?: MeetingSnapshot[];
   recordings?: AudioTrack[];
+  can_undo_retranscribe?: boolean;
   review_items?: ReviewItem[];
   recovered_segments?: {
     segment_id: string;

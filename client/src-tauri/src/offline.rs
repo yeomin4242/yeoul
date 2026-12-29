@@ -15,7 +15,7 @@ static INGRESS:OnceLock<Mutex<Option<Ingress>>>=OnceLock::new();
 fn now()->f64{std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_secs_f64()}
 fn folder(app:&tauri::AppHandle)->Result<PathBuf,String>{Ok(app.path().app_local_data_dir().map_err(|_|"로컬 복구 경로를 찾지 못했습니다.")?.join("offline-audio"))}
 fn key(create:bool)->Result<Vec<u8>,String>{
- let entry=keyring::Entry::new("dev.local.yeoul-captions","offline-audio-v1").map_err(|_|"복구 암호화 키에 접근하지 못했습니다.")?;
+ let entry=keyring::Entry::new(settings::KEYCHAIN_SERVICE,"offline-audio-v1").map_err(|_|"복구 암호화 키에 접근하지 못했습니다.")?;
  let value=match entry.get_password(){Ok(v)=>v,Err(keyring::Error::NoEntry) if create=>{let key=Key::<Aes256Gcm>::generate();let value=base64::engine::general_purpose::STANDARD.encode(key);entry.set_password(&value).map_err(|_|"복구 암호화 키를 키체인에 저장하지 못했습니다.")?;value},Err(_)=>return Err("복구 암호화 키를 키체인에서 읽지 못했습니다. 음성은 복구할 수 없으며 폐기할 수 있습니다.".into())};
  let bytes=base64::engine::general_purpose::STANDARD.decode(value).map_err(|_|"복구 암호화 키 형식이 다릅니다.")?;if bytes.len()!=32{return Err("복구 암호화 키 형식이 다릅니다.".into());}Ok(bytes)
 }

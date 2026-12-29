@@ -4,7 +4,7 @@ from .templates import validate_template
 from .personal_context import personal_context as validate_personal_context
 
 
-def summary_messages(text, stage='final', style='structured', language='ko', template=None, personal_context=None):
+def summary_messages(text, stage='final', style='structured', language='ko', template=None, personal_context=None, retry_hint=None):
     if style not in ('structured', 'topics', 'template') or language not in ('ko', 'en') or stage not in ('chunk', 'reduce', 'final'):
         raise ValueError('Invalid notes style/language/stage')
     if len(text) > 6000:
@@ -49,7 +49,7 @@ def summary_messages(text, stage='final', style='structured', language='ko', tem
         due_label = 'Due' if language == 'en' else '기한'
         layout = (
             'Write in ' + ('English' if language == 'en' else 'Korean') + '. '
-            'Output raw Markdown only, without code fences, preamble or standalone introductory prose. The first nonempty line is exactly one meaningful # meeting title. The next nonempty line must be a ## heading named for an actual discussion topic. Continue with ## headings named for actual discussion topics '
+            'Output raw Markdown only, without code fences, preamble or standalone introductory prose. The first nonempty line is exactly one meaningful # meeting title (never output a second # heading anywhere, even when merging partial notes). The next nonempty line must be a ## heading named for an actual discussion topic. Continue with ## headings named for actual discussion topics '
             '(not fixed generic summary/decisions buckets). Use concise bullets and indented nested bullets for technical details and numbers. '
             'Finish with ' + headings + ', with each action text in **bold** followed by its evidence. '
             'This last section contains only explicitly agreed actions or personal commitments; keep proposals and unresolved needs in their discussion topic. '
@@ -69,6 +69,12 @@ def summary_messages(text, stage='final', style='structured', language='ko', tem
             '확인된 결정이나 할 일이 없으면 확인된 사항 없음으로 표시하세요. '
             '각 할 일에 담당자: 실명 또는 미정, 기한: 명시된 기한 또는 미정을 적으세요. '
             '출력은 간결하게 1200자 안팎으로 압축하세요.'
+        )
+    if isinstance(retry_hint, str) and retry_hint.strip():
+        layout += (
+            ' Previous draft failed format validation (' + retry_hint.strip()[:160] + '). '
+            'Strictly attach exact 6-digit provided evidence IDs in separate brackets like [C000001][C000002] to every non-placeholder bullet or paragraph, '
+            'avoid code fences, and follow the required Markdown headings and bold action rules exactly.'
         )
     return [
         {'role': 'system', 'content': common + layout},

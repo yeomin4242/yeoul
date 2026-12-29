@@ -209,8 +209,10 @@ pub(super) fn validate(s: &Settings) -> Result<(), String> {
     Ok(())
 }
 
+pub(super) const KEYCHAIN_SERVICE: &str = "yeoul";
+
 pub(super) fn credential() -> Result<keyring::Entry, String> {
-    keyring::Entry::new("dev.local.yeoul-captions", "server-bearer")
+    keyring::Entry::new(KEYCHAIN_SERVICE, "server-bearer")
         .map_err(|_| "키체인에 접근할 수 없습니다.".into())
 }
 
@@ -222,7 +224,7 @@ pub(super) async fn load_settings(state: tauri::State<'_, AppState>) -> Result<V
         use security_framework::item::{ItemClass, ItemSearchOptions, Limit};
         ItemSearchOptions::new()
             .class(ItemClass::generic_password())
-            .service("dev.local.yeoul-captions")
+            .service(KEYCHAIN_SERVICE)
             .account("server-bearer")
             .load_attributes(true)
             .load_data(false)

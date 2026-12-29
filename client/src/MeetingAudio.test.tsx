@@ -3,6 +3,8 @@ import {act,cleanup,fireEvent,render,screen,waitFor} from '@testing-library/reac
 import {afterEach,beforeEach,expect,it,vi} from 'vitest';
 import {MeetingAudio,AudioTrack} from './MeetingAudio';
 const bridge=vi.hoisted(()=>({invoke:vi.fn()}));vi.mock('@tauri-apps/api/core',()=>bridge);
+const events=vi.hoisted(()=>({listeners:new Map<string,(e:{payload:any})=>void>()}));
+vi.mock('@tauri-apps/api/event',()=>({listen:vi.fn(async(name:string,cb:(e:{payload:any})=>void)=>{events.listeners.set(name,cb);return()=>{events.listeners.delete(name);};})}));
 const track:AudioTrack={id:'session:mic',source:'mic',ordinal:0,duration_s:61,stored_bytes:1952000,missing_s:0,status:'completed'};
 function clip(offset=0){const b=new Uint8Array(32044);b.set([82,73,70,70]);return {wav_base64:btoa(String.fromCharCode(...b)),offset,samples:16000};}
 beforeEach(()=>{bridge.invoke.mockReset();vi.stubGlobal('URL',Object.assign(URL,{createObjectURL:vi.fn(()=>'blob:test'),revokeObjectURL:vi.fn()}));vi.spyOn(HTMLMediaElement.prototype,'pause').mockImplementation(()=>{});vi.spyOn(HTMLMediaElement.prototype,'play').mockResolvedValue();});
@@ -99,4 +101,56 @@ it('supports Space, ArrowLeft/ArrowRight, and [/] keyboard shortcuts inside the 
  await waitFor(()=>expect(bridge.invoke).toHaveBeenLastCalledWith('library_request',{request:{op:'audio_clip',meeting_id:'m',track_id:track.id,offset:480000}}));
  fireEvent.keyDown(player,{key:'['});
  await waitFor(()=>expect(bridge.invoke).toHaveBeenLastCalledWith('library_request',{request:{op:'audio_clip',meeting_id:'m',track_id:track.id,offset:0}}));
+});
+it('confirms, streams live progress, supports cancel, and offers one-click notes regeneration after re-transcription',async()=>{
+ const updated={id:'m',captions:[{id:'C000001',text:'Refined text'}]};
+ const onRetranscribed=vi.fn(),onBusy=vi.fn(),onRegenerateNotes=vi.fn();
+ let finish!:(v:unknown)=>void;
+ bridge.invoke.mockImplementation((cmd:string)=>cmd==='cancel_notes'?Promise.resolve():new Promise(r=>{finish=r;}));
+ render(<MeetingAudio meetingId="m" tracks={[track]} disabled={false} onDeleted={()=>{}} onRetranscribed={onRetranscribed} onBusy={onBusy} onRegenerateNotes={onRegenerateNotes}/>);
+ const trigger=screen.getByRole('button',{name:'고정밀 재전사'});
+ fireEvent.click(trigger);
+ expect(bridge.invoke).not.toHaveBeenCalled();
+ fireEvent.click(screen.getByRole('button',{name:'고정밀 재전사 시작'}));
+ await waitFor(()=>expect(onBusy).toHaveBeenCalledWith(true));
+ await waitFor(()=>expect(events.listeners.has('retranscribe-progress')).toBe(true));
+ act(()=>{events.listeners.get('retranscribe-progress')?.({payload:{meeting_id:'m',phase:'translate',completed:4,total:8,percent:85}});});
+ await screen.findByText('번역 중 (85%)');
+ expect((screen.getByLabelText('고정밀 재전사 진행률') as HTMLProgressElement).value).toBe(85);
+ fireEvent.click(screen.getByRole('button',{name:'재전사 취소'}));
+ await waitFor(()=>expect(bridge.invoke).toHaveBeenCalledWith('cancel_notes'));
+ await act(async()=>finish(updated));
+ await waitFor(()=>expect(onRetranscribed).toHaveBeenCalledWith(updated));
+ expect(onBusy).toHaveBeenLastCalledWith(false);
+ expect(bridge.invoke).toHaveBeenCalledWith('library_request',{request:{op:'retranscribe',meeting_id:'m'}});
+ await screen.findByText('고정밀 재전사를 완료했습니다.');
+ fireEvent.click(screen.getByRole('button',{name:'교정된 전사로 회의록 다시 정리'}));
+ expect(onRegenerateNotes).toHaveBeenCalledOnce();
+});
+it('supports language override, auto notes regeneration, and undo restore after re-transcription',async()=>{
+ const updated={id:'m',languages:['ko','vi'],can_undo_retranscribe:true,captions:[{id:'C000001',text:'Refined text'}]};
+ const restored={id:'m',languages:['ko','en'],can_undo_retranscribe:false,captions:[{id:'C000000',text:'Original text'}]};
+ const onRetranscribed=vi.fn(),onRegenerateNotes=vi.fn();
+ bridge.invoke.mockImplementation((_cmd:string,args:any)=>{
+  if(args?.request?.op==='retranscribe')return Promise.resolve(updated);
+  if(args?.request?.op==='retranscribe_undo')return Promise.resolve(restored);
+  return Promise.resolve({});
+ });
+ const view=render(<MeetingAudio meetingId="m" tracks={[track]} languages={['ko','en']} canUndoRetranscribe={false} disabled={false} onDeleted={()=>{}} onRetranscribed={onRetranscribed} onRegenerateNotes={onRegenerateNotes}/>);
+ fireEvent.click(screen.getByRole('button',{name:'고정밀 재전사'}));
+ fireEvent.click(screen.getByRole('button',{name:'English'}));
+ fireEvent.click(screen.getByRole('button',{name:'Tiếng Việt'}));
+ fireEvent.click(screen.getByLabelText('재전사 완료 후 회의록 자동 다시 정리'));
+ fireEvent.click(screen.getByRole('button',{name:'고정밀 재전사 시작'}));
+ await waitFor(()=>expect(bridge.invoke).toHaveBeenCalledWith('library_request',{request:{op:'retranscribe',meeting_id:'m',languages:['ko','vi']}}));
+ await waitFor(()=>expect(onRetranscribed).toHaveBeenCalledWith(updated));
+ await waitFor(()=>expect(onRegenerateNotes).toHaveBeenCalledWith(updated));
+ await screen.findByText('고정밀 재전사를 완료했고 회의록을 다시 정리하고 있습니다.');
+
+ view.rerender(<MeetingAudio meetingId="m" tracks={[track]} languages={['ko','vi']} canUndoRetranscribe disabled={false} onDeleted={()=>{}} onRetranscribed={onRetranscribed} onRegenerateNotes={onRegenerateNotes}/>);
+ fireEvent.click(screen.getByRole('button',{name:'이전 전사 복원'}));
+ fireEvent.click(screen.getByRole('button',{name:'이전 전사로 되돌리기'}));
+ await waitFor(()=>expect(bridge.invoke).toHaveBeenCalledWith('library_request',{request:{op:'retranscribe_undo',meeting_id:'m'}}));
+ await waitFor(()=>expect(onRetranscribed).toHaveBeenLastCalledWith(restored));
+ await screen.findByText('재전사 이전 전사로 되돌렸습니다.');
 });

@@ -85,7 +85,7 @@ class AudioIngestMixin:
                 self.block(source_name, raw[remaining * 2:], start + remaining)
                 return
         past=source.recent_audio
-        recent_cap = (10 if 'cohere_asr' in (getattr(self.backend, 'policy', {}) or {}).values() else 4) * RATE * 2
+        recent_cap = (18 if 'cohere_asr' in (getattr(self.backend, 'policy', {}) or {}).values() else 4) * RATE * 2
         source.recent_audio=(past+raw)[-recent_cap:]
         wave = np.frombuffer(raw, dtype='<i2').astype(np.float32) / 32768
         voiced = float(np.sqrt(np.mean(wave * wave))) >= self.vad_threshold

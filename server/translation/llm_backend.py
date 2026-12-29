@@ -84,7 +84,7 @@ class OpenAIHttpBackend:
                 'prepared_prefixes': 0,
                 'prefix_token_counts': [],
             }
-        if op not in ('question', 'notes_revision') and not str(payload.get('text', '')).strip():
+        if op not in ('question', 'notes_revision', 'refine_transcript', 'batch_translate', 'refine_and_translate') and not str(payload.get('text', '')).strip():
             return {
                 'type': 'result',
                 'text': '',
@@ -96,9 +96,11 @@ class OpenAIHttpBackend:
 
         request, messages, _ = build_llm_messages(payload)
         token_limit = compute_token_limit(request, live=True)
+        raw_temp = request.get('temperature', 0.0)
+        temp = float(raw_temp) if isinstance(raw_temp, (int, float)) and not isinstance(raw_temp, bool) and 0.0 <= float(raw_temp) <= 1.0 else 0.0
         body = {
             'messages': messages,
-            'temperature': 0.0,
+            'temperature': temp,
             'max_tokens': token_limit,
             'stream': True,
             'chat_template_kwargs': {'enable_thinking': False},

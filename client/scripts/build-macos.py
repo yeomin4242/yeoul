@@ -1,4 +1,4 @@
-"""Build macOS Yeoul Captions.app and optional drag-to-Applications DMG."""
+"""Build macOS Yeoul.app and optional drag-to-Applications DMG."""
 import argparse
 import hashlib
 import json
@@ -52,7 +52,7 @@ def create_dmg(app_bundle: Path, output_dmg: Path) -> Path:
         subprocess.run(
             [
                 'hdiutil', 'create',
-                '-volname', 'Yeoul Captions',
+                '-volname', 'Yeoul',
                 '-srcfolder', str(staging),
                 '-ov',
                 '-format', 'UDZO',
@@ -69,8 +69,8 @@ def create_dmg(app_bundle: Path, output_dmg: Path) -> Path:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description='Build macOS app and DMG installer for Yeoul Captions.')
-    parser.add_argument('--dmg', action='store_true', help='Also package a deterministic Yeoul-Captions-macOS-<arch>.dmg')
+    parser = argparse.ArgumentParser(description='Build macOS app and DMG installer for Yeoul.')
+    parser.add_argument('--dmg', action='store_true', help='Also package a deterministic Yeoul-macOS-<arch>.dmg')
     parser.add_argument('--adhoc', action='store_true', help='Sign ad-hoc ("-") without an Apple Developer identity')
     parser.add_argument('--output-dir', type=Path, default=None, help='Optional directory to write the DMG into')
     args = parser.parse_args()
@@ -110,13 +110,13 @@ def main() -> None:
     )
 
     bundle_root = CLIENT / 'src-tauri/target' / target / 'release/bundle'
-    app_bundle = bundle_root / 'macos/Yeoul Captions.app'
+    app_bundle = bundle_root / 'macos/Yeoul.app'
     if not app_bundle.is_dir():
         raise SystemExit(f'Expected built app bundle at {app_bundle}')
 
     if args.dmg:
         out_dir = args.output_dir or (bundle_root / 'dmg')
-        dmg_path = out_dir / f'Yeoul-Captions-macOS-{arch_label}.dmg'
+        dmg_path = out_dir / f'Yeoul-macOS-{arch_label}.dmg'
         create_dmg(app_bundle, dmg_path)
 
 

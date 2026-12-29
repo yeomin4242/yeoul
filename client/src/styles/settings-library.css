@@ -181,9 +181,9 @@
 .preferences-dialog .settings-secondary > details > label { margin-top:16px; }
 .preferences-dialog .settings-bottom { padding-block:8px; }
 .preferences-dialog .settings-bottom .primary { gap:8px; }
-.preferences-dialog label.recording-toggle-row > .recording-toggle-copy { display:flex; gap:4px; margin:0; }
-.preferences-dialog label.recording-toggle-row > .recording-toggle-icon { display:flex; margin:0; }
-.preferences-dialog label.recording-toggle-row > .recording-switch { display:flex; margin:0; }
+.settings.preferences-dialog label.recording-toggle-row > span.recording-toggle-copy { display:flex; flex-direction:column; gap:2px; margin:0; }
+.settings.preferences-dialog label.recording-toggle-row > span.recording-toggle-icon { display:flex; margin:0; }
+.settings.preferences-dialog label.recording-toggle-row > span.recording-switch { display:flex; margin:0; }
 .preferences-dialog .suggestion-settings-row { display:block; }
 .preferences-dialog .suggestion-settings-actions { display:flex; align-items:center; justify-content:flex-end; gap:8px; margin-top:8px; }
 .preferences-dialog .suggestion-settings-actions > button:not(.help-trigger) { gap:8px; min-height:48px; padding:12px; font-size:var(--text-sm); color:var(--text-secondary); font-weight:400; }

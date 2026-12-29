@@ -16,7 +16,7 @@ def text(value,limit,label,multiline=False):
     return value
 
 def entries(value):
-    if not isinstance(value,list) or len(value)>30:raise LibraryError('용어는 최대 30개까지 등록할 수 있습니다.')
+    if not isinstance(value,list) or len(value)>100:raise LibraryError('용어는 최대 100개까지 등록할 수 있습니다.')
     result=[];seen=set()
     for item in value:
         if not isinstance(item,dict) or set(item)-{'term','translations','enabled'}:raise LibraryError('용어 형식을 확인해 주세요.')
@@ -27,7 +27,7 @@ def entries(value):
         enabled=item.get('enabled',True)
         if type(enabled) is not bool:raise LibraryError('용어 사용 여부를 확인해 주세요.')
         result.append({'term':term,'translations':{lang:clean for lang,value in translations.items() if (clean:=text(value,120,'언어별 표기'))},'enabled':enabled})
-    if len(json.dumps(result,ensure_ascii=False))>12000:raise LibraryError('전체 용어 사전을 12,000자 이내로 줄여 주세요.')
+    if len(json.dumps(result,ensure_ascii=False))>40000:raise LibraryError('전체 용어 사전을 40,000자 이내로 줄여 주세요.')
     return result
 
 def resources(value):
@@ -84,7 +84,7 @@ def vocabulary(context,language):
     return result
 
 def bounded_whisper_hint(values,encode,budget=128):
-    if not isinstance(values,list) or len(values)>60:raise ValueError('Invalid vocabulary')
+    if not isinstance(values,list) or len(values)>120:raise ValueError('Invalid vocabulary')
     used=[]
     for value in values:
         value=text(value,120,'용어')

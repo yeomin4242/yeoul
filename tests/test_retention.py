@@ -29,7 +29,7 @@ class RetentionStoreTests(unittest.TestCase):
  def mature(self):self.now.return_value=BASE+COOLDOWN
  def tables(self):return {r[0]:[tuple(x) for x in self.store.db.execute('SELECT * FROM "'+r[0]+'" ORDER BY rowid')] for r in self.store.db.execute("SELECT name FROM sqlite_schema WHERE type='table' AND name NOT LIKE '%_fts%' AND name!='schema_migrations' ORDER BY name")}
  def test_default_off_creates_no_policy_or_rows_and_never_erases(self):
-  self.add();before=self.tables();self.assertIsNone(self.store.retention_policy()['days']);self.assertFalse(self.store.retention_path.exists());self.assertEqual(self.store.retention_sweep()['meetings'],0);self.assertEqual(self.tables(),before);self.assertFalse(self.store.retention_path.exists());self.assertEqual(len(before),24);self.assertTrue(all(not before[name] for name in ('review_gaps','review_translations','offline_recoveries')))
+  self.add();before=self.tables();self.assertIsNone(self.store.retention_policy()['days']);self.assertFalse(self.store.retention_path.exists());self.assertEqual(self.store.retention_sweep()['meetings'],0);self.assertEqual(self.tables(),before);self.assertFalse(self.store.retention_path.exists());self.assertEqual(len(before),26);self.assertTrue(all(not before[name] for name in ('review_gaps','review_translations','offline_recoveries','retranscribe_backups','voice_profiles')))
  def test_review_is_paged_and_configure_requires_confirmation_and_unchanged_archive(self):
   self.add();p=self.store.retention_preview(30);self.assertEqual(p['meeting_count'],1);self.assertEqual(p['items'][0]['id'],'old')
   with self.assertRaises(LibraryError):self.store.retention_configure(30,0,p['version'],False)

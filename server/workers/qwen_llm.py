@@ -22,7 +22,7 @@ def build_llm_messages(request):
             'context': {k: v for k, v in request['context'].items() if k != '_subject_reference'},
         }
 
-    if op in ('summary', 'question', 'notes_revision') or request.get('source_parts') is not None:
+    if op in ('summary', 'question', 'notes_revision', 'refine_transcript', 'batch_translate', 'refine_and_translate') or request.get('source_parts') is not None:
         messages = []
     else:
         messages = translation_messages(
@@ -65,6 +65,7 @@ def build_llm_messages(request):
             request.get('language', 'ko'),
             request.get('template'),
             request.get('personal_context'),
+            retry_hint=request.get('retry_hint'),
         )
     elif op == 'question':
         if request.get('stage') == 'vocabulary':
@@ -87,6 +88,38 @@ def build_llm_messages(request):
             request['feedback'],
             request.get('language', 'ko'),
             request.get('stage', 'final'),
+        )
+    elif op == 'refine_transcript':
+        from server.intelligence.transcript_refine import refine_messages
+        messages = refine_messages(
+            request['items'],
+            language=request.get('language', ''),
+            meeting_title=request.get('meeting_title', ''),
+            topic=request.get('topic', ''),
+            resources=request.get('resources') or (),
+            glossary_entries=request.get('glossary_entries') or (),
+        )
+    elif op == 'batch_translate':
+        from server.intelligence.transcript_refine import batch_translate_messages
+        messages = batch_translate_messages(
+            request['items'],
+            source_language=request['source_language_name'],
+            target_language=request['target_language_name'],
+            meeting_title=request.get('meeting_title', ''),
+            topic=request.get('topic', ''),
+            resources=request.get('resources') or (),
+            glossary_entries=request.get('glossary_entries') or (),
+        )
+    elif op == 'refine_and_translate':
+        from server.intelligence.transcript_refine import refine_and_translate_messages
+        messages = refine_and_translate_messages(
+            request['items'],
+            source_language=request['source_language_name'],
+            target_language=request['target_language_name'],
+            meeting_title=request.get('meeting_title', ''),
+            topic=request.get('topic', ''),
+            resources=request.get('resources') or (),
+            glossary_entries=request.get('glossary_entries') or (),
         )
 
     if op is None and request.get('polarity_retry') is True:
@@ -130,6 +163,8 @@ def compute_token_limit(request, live=True):
         return summary_token_limit(request.get('stage', 'final'), request.get('style', 'structured'))
     if op == 'notes_revision':
         return 4096 if request.get('stage') == 'final' else 2048
+    if op in ('refine_transcript', 'batch_translate', 'refine_and_translate'):
+        return 3072
     return 512 if live else 256
 
 
@@ -268,7 +303,7 @@ class QwenLlmWorker:
             })
             return None
 
-        if request.get('op') not in ('question', 'notes_revision') and not request['text'].strip():
+        if request.get('op') not in ('question', 'notes_revision', 'refine_transcript', 'batch_translate', 'refine_and_translate') and not request['text'].strip():
             emit({
                 'type': 'result',
                 'request_id': request['request_id'],
@@ -308,12 +343,14 @@ class QwenLlmWorker:
             if request.get('op') in (None, 'notes_revision') or (request.get('op') == 'question' and request.get('live') is True)
             else {}
         )
+        raw_temp = request.get('temperature', 0.0)
+        temp = float(raw_temp) if isinstance(raw_temp, (int, float)) and not isinstance(raw_temp, bool) and 0.0 <= float(raw_temp) <= 1.0 else 0.0
         generator = self.stream_generate(
             self.model,
             self.tokenizer,
             prompt,
             max_tokens=token_limit,
-            sampler=self.make_sampler(temp=0),
+            sampler=self.make_sampler(temp=temp),
             prompt_progress_callback=check_cancel,
             **cache_options,
             **step_kw,

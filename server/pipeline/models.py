@@ -19,7 +19,7 @@ PRIMARY_ASR = ('qwen_asr', 'cohere_asr')
 
 def _left_context_bytes(backend):
     policy = getattr(backend, 'policy', {}) or {}
-    return (8 if 'cohere_asr' in policy.values() else 2) * RATE * 2
+    return (16 if 'cohere_asr' in policy.values() else 2) * RATE * 2
 
 
 def _primary_worker(backend, language=None):
@@ -213,6 +213,8 @@ class Job:
     parts: tuple = ()
     parts_retry: int = 0
     worker_retry: int = 0
+    glitch_retry: int = 0
+    temperature: object = None
     language_candidates: tuple = ()
     language_probe: bytes = b''
     withheld: bool = False

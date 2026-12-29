@@ -447,7 +447,7 @@ private final class ScreenSnapshots: NSObject, @unchecked Sendable {
             }
             var config = SCContentSharingPickerConfiguration()
             config.allowedPickerModes = [.singleWindow]
-            config.excludedBundleIDs = [Bundle.main.bundleIdentifier ?? "dev.local.yeoul-captions"]
+            config.excludedBundleIDs = [Bundle.main.bundleIdentifier ?? "dev.local.yeoul"]
             config.allowsChangingSelectedContent = false
             picker.defaultConfiguration = config
             picker.isActive = true

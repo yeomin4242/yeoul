@@ -93,6 +93,13 @@ class AsrPipelineMixin:
                     origin,alignment,request.span,request.audio,model_instance=model_instance) else None)
                 caption.last_sentence_origin_owner=caption.identity if caption.last_sentence_origin is not None else ''
             if cut is None:return False
+            # Avoid mid-speech micro-cuts (<4s) under Cohere while speech is actively
+            # accumulating (<10s) so Cohere keeps rich sentence-level context.
+            if (getattr(self.backend, 'policy', {}).get(caption.language) == 'cohere_asr'
+                    and _depth == 0 and _verified_cut is None
+                    and cut['sample'] - caption.start < 4 * RATE
+                    and caption.end - caption.start < 10 * RATE):
+                return False
         else:
             if _verified_cut is not None:
                 cut=_verified_cut

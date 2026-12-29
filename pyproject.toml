@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "yeoul"
-version = "0.1.0"
+version = "0.1.1"
 description = "On-device real-time multilingual meeting transcription, live translation, speaker tracking, and archive server for Apple Silicon."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"

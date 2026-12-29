@@ -28,13 +28,14 @@ def slice_waveform(waveform, request):
     }
 
 
-def decode_pcm16(request):
+def decode_pcm16(request, *, max_seconds=30):
     """Decode bounded live mono 16kHz PCM16 base64 into float32 [-1, 1]."""
     import numpy as np
 
+    max_frames = int(max_seconds) * 16000
     raw = base64.b64decode(request['pcm16'], validate=True)
-    if not raw or len(raw) % 2 or len(raw) > 20 * 16000 * 2:
-        raise ValueError('PCM must contain 1..320000 mono PCM16 frames')
+    if not raw or len(raw) % 2 or len(raw) > max_frames * 2:
+        raise ValueError(f'PCM must contain 1..{max_frames} mono PCM16 frames')
     waveform = np.frombuffer(raw, dtype='<i2').astype(np.float32) / 32768
     return slice_waveform(waveform, request)
 

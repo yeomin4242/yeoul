@@ -126,7 +126,7 @@ async def _handle_exclusive_op(server, connection, value, ctx):
         raise LibraryError('실시간 자막 또는 회의록 생성이 진행 중입니다. 종료 후 다시 시도해 주세요.', 'busy')
 
     model_ops = (
-        'review_retry', 'recover_audio', 'revise_notes', 'generate',
+        'review_retry', 'recover_audio', 'retranscribe', 'enroll_voice_profile', 'revise_notes', 'generate',
         'ask', 'ask_collection', 'generate_preparation', 'suggest_terms',
     )
     if operation in model_ops:
@@ -140,6 +140,25 @@ async def _handle_exclusive_op(server, connection, value, ctx):
             from server.storage.review import recover_audio, review_retry
             fn = review_retry if operation == 'review_retry' else recover_audio
             ctx['generation'] = asyncio.create_task(fn(server.library, server.backend, value))
+        elif operation == 'retranscribe':
+            from server.storage.retranscribe import retranscribe_meeting
+            request_id = value.get('request_id')
+            emit_retranscribe = None
+            if isinstance(request_id, str) and re.fullmatch(r'[A-Za-z0-9_-]{1,80}', request_id):
+                progress = Outbox(connection, limit=16)
+                ctx['progress_writer'] = asyncio.create_task(progress.run())
+                def emit_retranscribe(state):
+                    progress.emit({'type': 'retranscribe.progress', 'request_id': request_id, **state})
+            ctx['generation'] = asyncio.create_task(
+                retranscribe_meeting(server.library, server.backend, value, emit_retranscribe)
+            )
+        elif operation == 'enroll_voice_profile':
+            from server.storage.voice_profiles import enroll_speaker_profile
+            ctx['generation'] = asyncio.create_task(
+                enroll_speaker_profile(
+                    server.library, server.backend, meeting_id, value.get('speaker_id'), value.get('name')
+                )
+            )
         elif operation == 'ask_collection':
             request_id = value.get('request_id')
             if not isinstance(request_id, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,80}', request_id):
@@ -200,6 +219,8 @@ async def _handle_exclusive_op(server, connection, value, ctx):
         return await storage_call(server.library, 'restore_version', meeting_id, value.get('version_id'), value.get('expected_revision'))
     if operation == 'delete_recordings':
         return await storage_call(server.library, 'delete_recordings', meeting_id)
+    if operation == 'retranscribe_undo':
+        return await storage_call(server.library, 'undo_retranscribe', meeting_id)
     if operation == 'delete_snapshot':
         return await storage_call(server.library, 'delete_snapshot', meeting_id, value.get('snapshot_id'))
     return await storage_call(server.library, 'delete', meeting_id)
@@ -265,6 +286,9 @@ RPC_HANDLERS = {
     'archive_preparation': _storage_op('archive_preparation', lambda v: (v.get('preparation_id'), v.get('expected_revision'), v.get('archived'))),
     'glossary': _storage_op('glossary', lambda _v: ()),
     'save_glossary': _storage_op('save_glossary', lambda v: (v.get('expected_revision'), v.get('entries'))),
+    'voice_profiles': _storage_op('list_voice_profiles', lambda _v: ()),
+    'rename_voice_profile': _storage_op('rename_voice_profile', lambda v: (v.get('profile_id'), v.get('name'))),
+    'delete_voice_profile': _storage_op('delete_voice_profile', lambda v: (v.get('profile_id'),)),
     'auto_notes_status': _storage_op('auto_notes_status', lambda v: (v.get('meeting_id'),)),
     'cancel_auto_notes': _handle_cancel_auto_notes,
     'retry_auto_notes': _handle_retry_auto_notes,
@@ -292,6 +316,9 @@ RPC_HANDLERS = {
     'discard_notes_revision': _handle_discard_notes_revision,
     'review_retry': _handle_exclusive_op,
     'recover_audio': _handle_exclusive_op,
+    'retranscribe': _handle_exclusive_op,
+    'retranscribe_undo': _handle_exclusive_op,
+    'enroll_voice_profile': _handle_exclusive_op,
     'revise_notes': _handle_exclusive_op,
     'apply_notes_revision': _handle_exclusive_op,
     'generate': _handle_exclusive_op,
@@ -310,7 +337,7 @@ RPC_HANDLERS = {
 
 _INVALIDATE_MEETING_OPS = frozenset({
     'delete', 'trash', 'save_notes', 'restore_version', 'generate',
-    'update_annotations', 'delete_snapshot', 'transcript_delete_confirm',
+    'update_annotations', 'delete_snapshot', 'transcript_delete_confirm', 'retranscribe', 'retranscribe_undo', 'enroll_voice_profile',
 })
 _INVALIDATE_ALL_OPS = frozenset({'backup_restore', 'retention_configure'})
 

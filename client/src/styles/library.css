@@ -8,6 +8,9 @@
 .secondary-chrome {
   opacity: 1;
 }
+.window:has(> .meeting-library) {
+  overflow: hidden;
+}
 .meeting-library {
   position: absolute;
   top: 0;
@@ -18,6 +21,8 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
+  border-radius: calc(var(--radius-panel) - 1px);
+  overflow: hidden;
   background: var(--surface);
   color: var(--text-primary);
 }
@@ -192,6 +197,22 @@
   justify-content: flex-end;
   gap: var(--space-2);
   flex-wrap: wrap;
+}
+.library-confirm > div > button:not(.library-primary):not(.library-danger) {
+  border: 1px solid hsla(38, 60%, 56%, 0.35);
+  background: hsla(38, 28%, 22%, 0.55);
+  color: var(--warning-text);
+  min-height: 40px;
+  padding: 8px 14px;
+}
+.library-confirm > div > button:not(.library-primary):not(.library-danger):hover:not(:disabled) {
+  background: hsla(38, 32%, 28%, 0.72);
+  border-color: hsla(38, 68%, 62%, 0.55);
+}
+.library-confirm > div > button.library-primary,
+.library-confirm > div > button.library-danger {
+  min-height: 40px;
+  padding: 8px 16px;
 }
 .library-editor {
   margin-top: var(--space-4);

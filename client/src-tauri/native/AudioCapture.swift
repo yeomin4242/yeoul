@@ -181,6 +181,7 @@ private final class AudioCapture: NSObject, SCStreamOutput, SCStreamDelegate, @u
     @MainActor private var systemGeneration = 0
     @MainActor private var systemTask: Task<Void, Never>?
     @MainActor private var inputDeviceListener: AudioObjectPropertyListenerBlock?
+    @MainActor private var outputDeviceListener: AudioObjectPropertyListenerBlock?
     private var micPCM: PCMProcessor!
     private var systemPCM: PCMProcessor!
 
@@ -226,11 +227,13 @@ private final class AudioCapture: NSObject, SCStreamOutput, SCStreamDelegate, @u
     @MainActor func start() {
         guard isEnabled(0) || isEnabled(1) else { return }
         observeInputAvailability()
+        observeOutputAvailability()
         if isEnabled(0) { Task { await startMicrophone() } }
         if isEnabled(1) { systemTask = Task { await startSystem() } }
     }
 
     private static var inputAddress: AudioObjectPropertyAddress { AudioObjectPropertyAddress(mSelector: kAudioHardwarePropertyDefaultInputDevice, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain) }
+    private static var outputAddress: AudioObjectPropertyAddress { AudioObjectPropertyAddress(mSelector: kAudioHardwarePropertyDefaultOutputDevice, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain) }
     @MainActor private func observeInputAvailability() {
         guard inputDeviceListener == nil else { return }
         let listener: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
@@ -251,6 +254,26 @@ private final class AudioCapture: NSObject, SCStreamOutput, SCStreamDelegate, @u
         var address = Self.inputAddress
         AudioObjectRemovePropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, .main, listener)
         inputDeviceListener = nil
+    }
+    @MainActor private func observeOutputAvailability() {
+        guard outputDeviceListener == nil else { return }
+        let listener: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
+            Task { @MainActor in
+                guard let self, self.isEnabled(1) else { return }
+                self.status(1, "device.changed:system_audio")
+                self.changeSystem(true)
+            }
+        }
+        var address = Self.outputAddress
+        let result = AudioObjectAddPropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, .main, listener)
+        if result == noErr { outputDeviceListener = listener }
+        else { status(1, "error:system_device_observer:\(result)") }
+    }
+    @MainActor private func stopObservingOutputAvailability() {
+        guard let listener = outputDeviceListener else { return }
+        var address = Self.outputAddress
+        AudioObjectRemovePropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, .main, listener)
+        outputDeviceListener = nil
     }
 
     @MainActor private func startMicrophone() async {
@@ -474,6 +497,7 @@ private final class AudioCapture: NSObject, SCStreamOutput, SCStreamDelegate, @u
 
     @MainActor func stop() async {
         stopObservingInputAvailability()
+        stopObservingOutputAvailability()
         systemGeneration += 1
         stopMicrophone(resetPCM: false)
         await systemTask?.value

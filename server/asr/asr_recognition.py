@@ -400,30 +400,47 @@ async def recognize(pool, job):
             language = detected
     if not forced and (detected not in candidates or not result.get('reliable')):
         if not job.final:return {'type':'language_pending',**probe_extra}
-        # A short final may not identify a selected language. Retry its owned
-        # PCM once with the configured language, under the original deadline.
-        if detected in candidates:language = detected
-        result = await call(primary_worker, **{**options, 'auto_language':False})
-        if result['type'] == 'cancelled' or job.cancel.is_set():return {'type':'cancelled'}
-        detected = result.get('language')
+        # Skip redundant forced-language retry when auto-LID returned empty on
+        # unconfirmed non-speech (e.g., chimes/background noise) under Cohere.
+        if (primary_worker == 'cohere_asr' and not (result.get('text') or '').strip()
+                and not result.get('repetition_rejected')
+                and not getattr(caption, 'speech_observed', False)):
+            pass
+        else:
+            # A short final may not identify a selected language. Retry its owned
+            # PCM once with the configured language, under the original deadline.
+            if detected in candidates:language = detected
+            result = await call(primary_worker, **{**options, 'auto_language':False})
+            if result['type'] == 'cancelled' or job.cancel.is_set():return {'type':'cancelled'}
+            detected = result.get('language')
     language = detected if detected in candidates else language
-    # For Cohere 2.0 finals, re-decode once with bounded rolling left context
-    # and built-in word timestamps to recover boundary/homophone accuracy
-    # without dropping any owned speech or leaking the prior caption's tail.
+    # For Cohere 2.0 finals, re-decode once with bounded rolling bidirectional context
+    # (up to 16s left + up to 1.5s right within Cohere's 35s native encoder window)
+    # and built-in word timestamps to recover boundary/homophone accuracy without
+    # dropping owned speech or leaking the prior caption's tail.
     if (job.final and primary_worker == 'cohere_asr' and not result.get('repetition_rejected')
             and (getattr(job, 'budget', None) is None or job.budget.remaining() > 1.0)):
         left = getattr(caption, 'left_context', b'')
-        if len(left) >= 16000 * 2 and len(left) + len(audio) <= 20 * 32000:
+        right = getattr(caption, 'right_context', b'')[:int(1.5 * 32000)]
+        right = right[:len(right) // 2 * 2]
+        max_window = 30 * 32000
+        if len(audio) + len(right) > max_window:
+            right = right[:max(0, (max_window - len(audio)) // 2 * 2)]
+        max_left = max(0, (max_window - len(audio) - len(right)) // 2 * 2)
+        if len(left) > max_left:
+            left = left[-max_left:] if max_left else b''
+        if (len(left) >= 16000 * 2 or len(right) >= int(0.3 * 32000)) and len(left) + len(audio) + len(right) <= max_window:
             try:
-                ctx_result = await call(
-                    'cohere_asr',
-                    pcm16=base64.b64encode(left + audio).decode('ascii'),
-                    left_context_frames=len(left) // 2,
-                    auto_language=not forced,
-                    languages=candidates,
-                    align_sentences=True,
+                ctx_payload = {
+                    'pcm16': base64.b64encode(left + audio + right).decode('ascii'),
+                    'left_context_frames': len(left) // 2,
+                    'auto_language': not forced,
+                    'languages': candidates,
+                    'align_sentences': True,
+                    **({'right_context_frames': len(right) // 2} if right else {}),
                     **({'quiet_boost': True} if getattr(caption, 'quiet_boost', False) else {}),
-                )
+                }
+                ctx_result = await call('cohere_asr', **ctx_payload)
             except (RuntimeError, ValueError):
                 ctx_result = {}
             if ctx_result.get('type') == 'cancelled' or job.cancel.is_set():
@@ -432,21 +449,30 @@ async def recognize(pool, job):
             base_text = (result.get('text') or '').strip()
             ctx_text = (ctx_result.get('text') or '').strip()
             ctx_words = list(ctx_result.get('word_timings') or [])
-            # Dedupe a single boundary word already committed at the tail of left_context_prefix.
+            # Dedupe up to 6 leaked boundary words already committed at the tail of left_context_prefix.
             prev_prefix = (getattr(caption, 'left_context_prefix', '') or '').strip()
-            if prev_prefix and ctx_words:
-                prev_tail = lexical(prev_prefix.split()[-1])
-                first_w = lexical(ctx_words[0]['word'])
-                if prev_tail and first_w == prev_tail and ctx_words[0]['start_s'] <= 0.12 and len(ctx_words) > 1:
-                    ctx_words = ctx_words[1:]
-                    ctx_text = ' '.join(w['word'] for w in ctx_words).strip()
+            if prev_prefix and len(ctx_words) > 1:
+                prev_tokens = [t for t in (lexical(tok) for tok in prev_prefix.split()) if t]
+                if prev_tokens:
+                    max_overlap = min(6, len(prev_tokens), len(ctx_words) - 1)
+                    drop = 0
+                    for k in range(max_overlap, 0, -1):
+                        if ctx_words[0]['start_s'] > 0.25 or ctx_words[k - 1]['end_s'] > 1.2:
+                            continue
+                        head_tokens = [lexical(w['word']) for w in ctx_words[:k]]
+                        if all(head_tokens) and head_tokens == prev_tokens[-k:]:
+                            drop = k
+                            break
+                    if drop:
+                        ctx_words = ctx_words[drop:]
+                        ctx_text = ' '.join(w['word'] for w in ctx_words).strip()
             base_lex = lexical(base_text)
             ctx_lex = lexical(ctx_text)
             ctx_lang = ctx_result.get('language')
             if (ctx_result.get('type') == 'result' and ctx_result.get('reliable') is True
                     and not ctx_result.get('repetition_rejected') and not ctx_result.get('decode_cap_reached')
                     and ctx_text and ctx_lang in candidates
-                    and (not base_lex or len(ctx_lex) >= max(len(base_lex) - 2, int(len(base_lex) * 0.85)))):
+                    and (not base_lex or len(ctx_lex) >= max(1, int(len(base_lex) * 0.55)))):
                 result = {
                     **ctx_result,
                     'text': ctx_text,

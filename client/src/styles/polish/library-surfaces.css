@@ -12,12 +12,17 @@
 .library-toolbar .preparation-tabs > button[aria-pressed="true"] {
   border-color: var(--accent-border);
 }
+.library-list {
+  max-width: none;
+  padding: 16px 16px 24px;
+}
 .library-list > li {
   border-bottom: 0;
-  margin-bottom: var(--space-2);
+  margin-bottom: var(--space-3);
 }
 .library-list > .question-select-row {
-  padding: 6px 8px;
+  padding: 10px 14px;
+  gap: 8px;
   background: var(--surface-raised);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -27,8 +32,19 @@
   border-color: var(--border-strong);
   background: var(--surface-elevated);
 }
+.library-list > .question-select-row > .library-open-meeting {
+  padding: 12px 10px;
+}
 .library-list > .question-select-row > .library-open-meeting:hover {
   background: transparent;
+}
+.library-list .library-meeting-title {
+  font-size: var(--text-lg);
+  letter-spacing: -0.015em;
+}
+.library-detail {
+  max-width: 960px;
+  padding: 24px 20px;
 }
 .library-item-tags {
   gap: 6px;
@@ -55,6 +71,11 @@
   gap: 6px;
   padding: 10px 14px;
   background: var(--surface-subtle);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 6px 16px hsla(224, 35%, 2%, 0.28);
+}
+.library-detail :is(.detail-action-toolbar, .timeline-media, .meeting-audio, .library-transcript-heading, .library-transcript, .detail-secondary-toolbar) {
+  scroll-margin-top: calc(var(--detail-navigation-height, 64px) + 16px);
 }
 .detail-navigation > button {
   flex: 1 1 calc(25% - 6px);
@@ -175,6 +196,68 @@ button.notes-reference {
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
+.calendar-toolbar {
+  align-items: center;
+  padding: 14px 16px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+}
+.calendar-toolbar > svg {
+  margin-block: 0;
+  color: var(--accent-text);
+}
+.calendar-toolbar > button.library-primary {
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: var(--radius-small);
+}
+.calendar-settings > summary {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  background: var(--surface-input);
+  color: var(--text-secondary);
+}
+.calendar-settings > summary:hover {
+  border-color: var(--border-strong);
+  background: var(--hover);
+  color: var(--text-primary);
+}
+.preparations-workspace .preparation-actions {
+  margin-bottom: 12px;
+}
+.preparations-workspace .preparation-actions > button:is(.primary, .library-primary) {
+  min-height: 42px;
+  padding: 8px 16px;
+  border-radius: var(--radius-small);
+}
+.preparations-workspace .preparation-actions > button:not(.primary):not(.library-primary) {
+  min-width: 42px;
+  min-height: 42px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+}
+.preparations-workspace .preparation-actions > button:not(.primary):not(.library-primary):hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--hover);
+  color: var(--text-primary);
+}
+.preparations-workspace > p:not(.form-error) {
+  margin: 16px 0 0;
+  padding: 36px 20px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  text-align: center;
+}
 .calendar-reminder {
   background: var(--surface-raised);
   border-color: var(--accent-border);
@@ -257,9 +340,53 @@ button.notes-reference {
 .auto-notes {
   margin: 8px 16px;
   padding: 10px 14px;
+  justify-content: space-between;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface-raised);
+}
+.library-detail .auto-notes {
+  margin: 14px 0;
+  padding: 10px 16px;
+  border-radius: var(--radius);
+}
+.auto-notes > [role="status"] {
+  min-height: 36px;
+}
+.auto-notes button {
+  min-height: 36px;
+  min-width: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  background: var(--surface-raised);
+  font-size: var(--text-sm);
+}
+.auto-notes button:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--hover);
+}
+.library-detail .detail-action-toolbar > .regenerate-notes,
+.library-detail .detail-action-toolbar .automatic-generation-settings > summary,
+.library-detail .library-note-actions.record-actions > button {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+}
+.library-detail .detail-action-toolbar > .regenerate-notes:hover:not(:disabled),
+.library-detail .detail-action-toolbar .automatic-generation-settings > summary:hover,
+.library-detail .library-note-actions.record-actions > button:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--hover);
+}
+.library-detail .detail-action-toolbar > .regenerate-notes svg,
+.library-detail .library-note-actions.record-actions > button svg {
+  width: 16px;
+  height: 16px;
 }
 .auto-notes[data-state="completed"] {
   border-color: hsla(154, 62%, 48%, 0.45);

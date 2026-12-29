@@ -23,10 +23,10 @@ def material(topic, documents):
 
 
 def exclusions(values):
-    if not isinstance(values, list) or len(values) > 210:
+    if not isinstance(values, list) or len(values) > 700:
         raise LibraryError('기존 용어 목록을 확인해 주세요.')
     result = list(dict.fromkeys(text(v, 120, '기존 용어') for v in values if v != ''))
-    if sum(map(len, result)) > 12000:
+    if sum(map(len, result)) > 40000:
         raise LibraryError('기존 용어 목록이 너무 깁니다.')
     return result
 

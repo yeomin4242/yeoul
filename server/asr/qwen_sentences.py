@@ -54,6 +54,11 @@ def candidates(text, language, *, aligned_continuation=False):
         prefix = text[:end].strip()
         if (language=='en' and re.match(r'^(?:much|far|even|slightly)\b',prefix,re.I)
                 and re.search(r'\b(?:than|as|to|of|with|from|for)[.!?]$',prefix,re.I)):continue
+        if (language=='en' and re.search(
+                r'\b(?:until|of|with|from|into|onto|during|between|without|within|regarding|which|whom|whose|because|while|although|though|unless|if|whether|and|or|but|the|a|an|my|our|their|your|its|hundred|thousand|million|billion)\.$',
+                prefix, re.I)):
+            # Do not cut mid-phrase on a spurious period after a dangling function word or number scale.
+            continue
         if (language=='en' and re.fullmatch(VOCATIVE,prefix) and re.match(
                 r'(?:good|nice|great|lovely)(?:[.!]?$|\s+to(?:[.!]?$|\s+(?:see|meet)\b))',text[end:].lstrip(),re.I)):
             # "Hello, Alex. Good to see you again" is one greeting. Cutting

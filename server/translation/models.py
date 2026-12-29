@@ -139,7 +139,7 @@ class ModelWorker:
             self.counter += 1
             identity = self.counter
             self._send({**payload, 'request_id': identity, 'sample_id': payload.get('sample_id', 'live')})
-            deadline = time.monotonic() + (240 if payload.get('op') in ('summary','question','notes_revision') else 90)
+            deadline = time.monotonic() + (240 if payload.get('op') in ('summary','question','notes_revision','refine_transcript','batch_translate','refine_and_translate') else 90)
             cancellation_sent = False
             cancellation_at = None
             callback_error = None
@@ -415,10 +415,14 @@ class ModelPool:
             await asyncio.shield(task)
             raise
 
-    async def summarize(self, text, stage, style='structured', language='ko', template=None, personal_context=None):
+    async def summarize(self, text, stage, style='structured', language='ko', template=None, personal_context=None, *, temperature=None, retry_hint=None):
         cancel = threading.Event()
-        task = asyncio.create_task(asyncio.to_thread(self.workers['qwen'].call,
-            {'op': 'summary', 'text': text, 'stage': stage, 'style': style, 'language': language, 'template': template, 'personal_context': personal_context}, cancel))
+        payload = {'op': 'summary', 'text': text, 'stage': stage, 'style': style, 'language': language, 'template': template, 'personal_context': personal_context}
+        if temperature is not None:
+            payload['temperature'] = temperature
+        if retry_hint is not None:
+            payload['retry_hint'] = retry_hint
+        task = asyncio.create_task(asyncio.to_thread(self.workers['qwen'].call, payload, cancel))
         try:
             return await asyncio.shield(task)
         except asyncio.CancelledError:
@@ -431,6 +435,65 @@ class ModelPool:
         cancel = threading.Event()
         task = asyncio.create_task(asyncio.to_thread(self.workers['qwen'].call,
             {'op':'notes_revision','notes':notes,'evidence':evidence,'feedback':feedback,'language':language,'stage':stage},cancel))
+        try:
+            return await asyncio.shield(task)
+        except asyncio.CancelledError:
+            cancel.set()
+            await asyncio.shield(task)
+            raise
+
+    async def refine_transcript(self, items, *, language='', meeting_title='', topic='', resources=(), glossary_entries=()):
+        cancel = threading.Event()
+        payload = {
+            'op': 'refine_transcript',
+            'items': items,
+            'language': language,
+            'meeting_title': meeting_title,
+            'topic': topic,
+            'resources': list(resources),
+            'glossary_entries': list(glossary_entries),
+        }
+        task = asyncio.create_task(asyncio.to_thread(self.workers['qwen'].call, payload, cancel))
+        try:
+            return await asyncio.shield(task)
+        except asyncio.CancelledError:
+            cancel.set()
+            await asyncio.shield(task)
+            raise
+
+    async def batch_translate(self, items, *, source_language, target_language, meeting_title='', topic='', resources=(), glossary_entries=()):
+        cancel = threading.Event()
+        payload = {
+            'op': 'batch_translate',
+            'items': items,
+            'source_language_name': LANGUAGES.get(source_language, source_language),
+            'target_language_name': LANGUAGES.get(target_language, target_language),
+            'meeting_title': meeting_title,
+            'topic': topic,
+            'resources': list(resources),
+            'glossary_entries': list(glossary_entries),
+        }
+        task = asyncio.create_task(asyncio.to_thread(self.workers['qwen'].call, payload, cancel))
+        try:
+            return await asyncio.shield(task)
+        except asyncio.CancelledError:
+            cancel.set()
+            await asyncio.shield(task)
+            raise
+
+    async def refine_and_translate(self, items, *, source_language, target_language, meeting_title='', topic='', resources=(), glossary_entries=()):
+        cancel = threading.Event()
+        payload = {
+            'op': 'refine_and_translate',
+            'items': items,
+            'source_language_name': LANGUAGES.get(source_language, source_language),
+            'target_language_name': LANGUAGES.get(target_language, target_language),
+            'meeting_title': meeting_title,
+            'topic': topic,
+            'resources': list(resources),
+            'glossary_entries': list(glossary_entries),
+        }
+        task = asyncio.create_task(asyncio.to_thread(self.workers['qwen'].call, payload, cancel))
         try:
             return await asyncio.shield(task)
         except asyncio.CancelledError:
@@ -791,26 +854,28 @@ class ModelPool:
         def payload(text):
             return {'text':text,'stream':True,'language_name':LANGUAGES[snapshot.language],
                 'target_language_name':LANGUAGES[snapshot.target],
+                **({'temperature':job.temperature}if getattr(job,'temperature',None) is not None else {}),
                 **({'polarity_retry':True}if polarity_retry else {}),
                 **({'subject_retry':True}if subject_retry else {}),
                 **({'context':context,'source_language':snapshot.language,'target_language':snapshot.target} if context.get('enabled') else {})}
         parts=getattr(job,'parts',())
         private_negative_parts=None
-        if job.final and not parts and (snapshot.language,snapshot.target)==('ko','en'):
+        if getattr(job,'final',True) and not parts and (snapshot.language,snapshot.target)==('ko','en'):
             from .translation_fidelity import negative_parts
             private_negative_parts=negative_parts(snapshot.text)
         loop=asyncio.get_running_loop()
         timer=None
+        job_created=getattr(job,'created',time.monotonic())
         def expire():
             nonlocal timer
-            if job.completed or job.caption.locked or job.cancel.is_set():return
+            if getattr(job,'completed',False) or getattr(job.caption,'locked',False) or job.cancel.is_set():return
             # A draft may be promoted in place with a new final budget.
-            remaining=self.translation_budget.remaining(job.created)
+            remaining=self.translation_budget.remaining(getattr(job,'created',job_created))
             if remaining>0:
                 timer=loop.call_later(remaining,expire)
                 return
             job.reason='translation_deadline';job.cancel.set()
-        timer=loop.call_later(max(0,self.translation_budget.remaining(job.created)),expire)
+        timer=loop.call_later(max(0,self.translation_budget.remaining(job_created)),expire)
         def run():
             # The second guarded attempt must change the decoding protocol:
             # repeating identical greedy private-parts payloads cannot repair

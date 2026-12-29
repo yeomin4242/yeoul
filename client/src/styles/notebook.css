@@ -126,6 +126,90 @@
 .speaker-name-row label {
   flex: 1 1 160px;
 }
+.speaker-enroll-button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+.speaker-enroll-button svg {
+  color: var(--accent-text);
+}
+.speaker-enroll-button:hover:not(:disabled) {
+  border-color: var(--accent-border);
+  background: var(--surface-elevated);
+}
+.voice-profile-notice {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0;
+  padding: 6px 10px;
+  border-radius: var(--radius-small);
+  border: 1px solid hsla(154, 62%, 52%, 0.4);
+  background: hsla(154, 48%, 16%, 0.45);
+  color: var(--live-dot);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.voice-profiles-list {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.voice-profiles-list h4 {
+  margin: 0 0 10px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.voice-profiles-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.voice-profiles-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  background: var(--surface-input);
+}
+.voice-profiles-list li > div {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.voice-profiles-list li small {
+  color: var(--text-tertiary);
+  font-size: var(--text-xs);
+}
+.voice-profiles-list li button {
+  min-width: 34px;
+  min-height: 34px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+}
+.voice-profiles-list li button:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  color: var(--danger-text);
+  background: var(--hover);
+}
 .meeting-tools input,
 .meeting-tools select,
 .caption-annotation-controls select {

@@ -358,6 +358,42 @@
       "read_only": false,
       "timeout_s": 300
     },
+    "retranscribe": {
+      "transport": "rpc",
+      "model": true,
+      "read_only": false,
+      "timeout_s": 600
+    },
+    "retranscribe_undo": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": false,
+      "timeout_s": 30
+    },
+    "voice_profiles": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": true,
+      "timeout_s": 30
+    },
+    "enroll_voice_profile": {
+      "transport": "rpc",
+      "model": true,
+      "read_only": false,
+      "timeout_s": 60
+    },
+    "rename_voice_profile": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": false,
+      "timeout_s": 30
+    },
+    "delete_voice_profile": {
+      "transport": "rpc",
+      "model": false,
+      "read_only": false,
+      "timeout_s": 30
+    },
     "restore_trash": {
       "transport": "rpc",
       "model": false,

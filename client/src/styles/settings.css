@@ -11,6 +11,8 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-4);
+  border-radius: var(--radius-panel);
+  overflow: hidden;
   z-index: 5;
 }
 .settings {

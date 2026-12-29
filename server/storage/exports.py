@@ -11,7 +11,7 @@ from server.pipeline.caption_turns import evidence_captions
 
 MAX_EXPORT_BYTES = 16 * 1024 * 1024
 OPTIONS = {'notes', 'transcript', 'memo', 'screens'}
-FORMATS = {'markdown': ('md','text/markdown'), 'text': ('txt','text/plain'),
+FORMATS = {'markdown': ('md','text/markdown'), 'share_markdown': ('md','text/markdown'), 'text': ('txt','text/plain'),
            'json': ('json','application/json'), 'csv': ('csv','text/csv'),
            'srt': ('srt','application/x-subrip'), 'vtt': ('vtt','text/vtt')}
 
@@ -74,6 +74,37 @@ def render_export(data, format):
             out_lines.extend(body_parts)
             out_lines.append('')
         return '\n'.join(out_lines).rstrip() + '\n'
+    if format == 'share_markdown':
+        dt = datetime.fromtimestamp(m['started_at'], timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
+        out = [f"# {m['title']}", '', f"> {dt} · {' ↔ '.join(m['languages'])}", '']
+        if notes is not None:
+            out.extend(['## 회의록', '', notes['text'].strip(), ''])
+        if caps:
+            out.extend(['## 전사', ''])
+            for c in caps:
+                start_total = max(0, int(c.get('start_sample') or 0)) // 16000
+                clock = f'{start_total // 60:02d}:{start_total % 60:02d}' if start_total < 3600 else f'{start_total // 3600:02d}:{start_total % 3600 // 60:02d}:{start_total % 60:02d}'
+                speaker = (c.get('speaker_label') or '화자 미확인').strip()
+                mark = ' · 중요' if c.get('bookmarked') else ''
+                out.append(f"**{speaker}** `{clock}`{mark}")
+                text = (c.get('text') or '').strip()
+                translation = (c.get('translation') or '').strip()
+                if text:
+                    out.append(text)
+                if translation:
+                    out.append(f"> {translation}" if text else translation)
+                out.append('')
+        if data['personal_memo'] is not None and data['personal_memo'].strip():
+            out.extend(['## 개인 메모', '', data['personal_memo'].strip(), ''])
+        if screens:
+            out.extend(['## 화면 OCR', ''])
+            for shot in screens:
+                sec = int(shot['elapsed_ms'] // 1000)
+                out.append(f"**{shot['app_name']}** `{sec // 60:02d}:{sec % 60:02d}` · {shot['window_title']}")
+                if shot['ocr_text'].strip():
+                    out.append(shot['ocr_text'].strip())
+                out.append('')
+        return '\n'.join(out).rstrip() + '\n'
     if format == 'csv':
         out = io.StringIO(newline=''); writer = csv.writer(out, lineterminator='\r\n')
         writer.writerow(['kind','reference','connection','start','end','speaker','original_speaker_id','speaker_corrected','source','language','target_language','text','translation','status','bookmarked','start_sample','end_sample','effective_speaker_id','speaker_status'])

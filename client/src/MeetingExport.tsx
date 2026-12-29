@@ -7,7 +7,7 @@ import {archiveRequest} from "./ArchiveControls";
 import {dateLocale,useT} from "./i18n";
 interface ExportOptions {notes:boolean;transcript:boolean;memo:boolean;screens:boolean}
 export interface ExportDocument {filename:string;extension:string;mime:string;content:string;bytes:number;counts:{captions:number;screens:number;notes:boolean;memo:boolean};revisions:{notes:number;metadata:number;annotations:number}}
-const labelKeys={markdown:"Markdown (.md)",text:"텍스트 (.txt)",json:"JSON (.json)",csv:"CSV (.csv)",srt:"자막 (.srt)",vtt:"웹 자막 (.vtt)"};
+const labelKeys={markdown:"Markdown (.md)",share_markdown:"공유용 Markdown · Notion/Slack (.md)",text:"텍스트 (.txt)",json:"JSON (.json)",csv:"CSV (.csv)",srt:"자막 (.srt)",vtt:"웹 자막 (.vtt)"};
 export function MeetingExport({meetingId,disabled,revisions,showLabel=false}:{showLabel?:boolean;meetingId:string;disabled:boolean;revisions:string}) {
  const {t,locale}=useT();
  const [open,setOpen]=useState(false),[format,setFormat]=useState<keyof typeof labelKeys>("markdown"),[options,setOptions]=useState<ExportOptions>({notes:true,transcript:true,memo:false,screens:false}),[prepared,setPrepared]=useState<ExportDocument|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[copied,setCopied]=useState(false);

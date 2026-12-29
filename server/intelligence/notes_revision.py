@@ -139,7 +139,11 @@ class NotesRevisions:
                 # A packet-local absence checklist is not a meeting-level fact.
                 # Remove only exact empty-checklist lines, never repair factual citations.
                 output='\n'.join(line for line in output.splitlines() if not re.fullmatch(r'\s*[-*+]\s+[^:\[\]\n]{1,80}[:：]\s*(?:확인된 내용 없음\.?|No confirmed information\.?)\s*',line)).strip() or '- 확인된 내용 없음.'
-            return validate(output,set(CITATION.findall(evidence)),stage=='final')
+            from server.storage.meetings import normalize_citations
+            stage_allowed = set(CITATION.findall(evidence))
+            if '```' not in output:
+                output = normalize_citations(output, stage_allowed)
+            return validate(output, stage_allowed, stage=='final')
         context=detail['notes']
         for _ in range(12):
             if len(context)<=LIMIT:break

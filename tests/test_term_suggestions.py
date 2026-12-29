@@ -36,7 +36,7 @@ class VocabularyTests(unittest.IsolatedAsyncioTestCase):
         model=Model();result=await suggest_terms(model,request());self.assertEqual(result['request_id'],'terms-test');self.assertEqual(len(result['input_hash']),64);self.assertEqual(model.terms_calls[0][2],'vocabulary')
     async def test_bounds_are_enforced_before_inference(self):
         model=Model()
-        for payload in [request(request_id='bad id'),request(topic='x'*501),request(resources=[]),request(resources=[{'title':'','text':'x'}]),request(excluded=['x']*211),request(excluded=['x'*121]),request(excluded=[False])]:
+        for payload in [request(request_id='bad id'),request(topic='x'*501),request(resources=[]),request(resources=[{'title':'','text':'x'}]),request(excluded=['x']*701),request(excluded=['x'*121]),request(excluded=[False])]:
             with self.assertRaises(LibraryError):await suggest_terms(model,payload)
         self.assertEqual(model.terms_calls,[])
     async def test_unicode_normalization_and_source_hash_changes(self):

@@ -227,6 +227,8 @@
   right: 0;
   bottom: 0;
   left: 0;
+  border-radius: var(--radius-panel);
+  overflow: hidden;
 }
 @media (max-height: 700px), (max-width: 380px) {
   .window {
@@ -250,6 +252,8 @@
     right: 0;
     bottom: 0;
     left: 0;
+    border-radius: var(--radius-panel);
+    overflow: hidden;
   }
   .snapshot-settings:not(.embedded-recording-settings),
   .live-preview {

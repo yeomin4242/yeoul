@@ -79,7 +79,7 @@ async fn request_with_progress_impl(endpoint:&str,token:&str,value:Value,progres
         // inactivity on frames so valid multi-chunk meetings are not cut off by
         // a fixed overall 15-minute timer. Server WebSocket pings keep it alive.
         while let Some(frame) = tokio::time::timeout(
-            Duration::from_secs(if op=="review_retry" || op=="recover_audio" || op == "revise_notes" || op == "generate" || op == "ask" || op=="ask_collection" || op=="ask_live" || op=="generate_preparation" || op=="suggest_terms" || op=="backup_restore" || op=="backup_review_recovery" || op=="backup_merge" || op=="backup_merge_catalog" || op=="backup_merge_preview" { 300 } else if op=="compose" { 150 } else { 30 }),
+            Duration::from_secs(if op=="retranscribe" { 600 } else if op=="review_retry" || op=="recover_audio" || op == "revise_notes" || op == "generate" || op == "ask" || op=="ask_collection" || op=="ask_live" || op=="generate_preparation" || op=="suggest_terms" || op=="backup_restore" || op=="backup_review_recovery" || op=="backup_merge" || op=="backup_merge_catalog" || op=="backup_merge_preview" { 300 } else if op=="compose" { 150 } else if op=="enroll_voice_profile" { 60 } else { 30 }),
             socket.next(),
         )
         .await
@@ -91,7 +91,7 @@ async fn request_with_progress_impl(endpoint:&str,token:&str,value:Value,progres
                         .map_err(|_| "회의록 응답을 읽지 못했습니다.")?;
                     api_protocol::verify(&response,&request_id)?;
                     if op=="capabilities"&&response.get("api_version").is_none()&&response["ok"]==false{return Ok(json!({"legacy":true,"features":[]}));}
-                    if (op=="compose" && response["type"]=="compose.progress") || (op=="ask_collection" && response["type"]=="question.progress") || (op=="ask_live" && response["type"]=="live_question.progress") {
+                    if (op=="compose" && response["type"]=="compose.progress") || (op=="ask_collection" && response["type"]=="question.progress") || (op=="ask_live" && response["type"]=="live_question.progress") || (op=="retranscribe" && response["type"]=="retranscribe.progress") {
                         if response["request_id"]!=identity { return Err("AI 작업 응답 번호가 다릅니다.".into()); }
                         if let Some(emit)=progress { emit(response); }
                         continue;
@@ -168,7 +168,7 @@ impl Drop for NotesGuard {
     }
 }
 
-fn is_ai_operation(request:&Value)->bool{matches!(request["op"].as_str(),Some("review_retry"|"revise_notes"|"generate"|"ask"|"ask_collection"|"generate_preparation"|"suggest_terms"))}
+fn is_ai_operation(request:&Value)->bool{matches!(request["op"].as_str(),Some("review_retry"|"retranscribe"|"enroll_voice_profile"|"revise_notes"|"generate"|"ask"|"ask_collection"|"generate_preparation"|"suggest_terms"))}
 fn begin_ai_operation(state:&AppState,request:&Value)->Result<(NotesGuard,Option<tokio::sync::oneshot::Receiver<()>>),String>{
     if !is_ai_operation(request){return Ok((NotesGuard(None),None));}
     if state.0.notes_busy.swap(true,Ordering::AcqRel){return Err("회의록 또는 질문 작업이 이미 진행 중입니다.".into());}
@@ -195,7 +195,10 @@ pub(super) async fn library_request(
     })
     .await
     .map_err(|_| "키체인에 접근하지 못했습니다.".to_owned())??;
-    let emit=|value:Value| { let _=app.emit("question-progress",value); };
+    let emit=|value:Value| {
+        let channel = if value["type"]=="retranscribe.progress" { "retranscribe-progress" } else { "question-progress" };
+        let _=app.emit(channel,value);
+    };
     cancellable_request_with_progress(&endpoint, &token, request, cancellation, Some(&emit)).await
 }
 

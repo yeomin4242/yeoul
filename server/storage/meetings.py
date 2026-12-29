@@ -2,15 +2,19 @@
 import asyncio
 import base64
 from concurrent.futures import ThreadPoolExecutor
+import inspect
 import json
 from pathlib import Path
 import re
 import sqlite3
+import sys
 import time
 import uuid
 import unicodedata
 
 from .recordings import RecordingManagement, initialize_recordings
+from .retranscribe import RetranscribeManagement, initialize_retranscribe
+from .voice_profiles import VoiceProfileManagement, initialize_voice_profiles
 from .review import ReviewManagement, initialize_review
 from .snapshots import validate_snapshot, MAX_MEETING_BYTES, MAX_SNAPSHOTS
 from .annotations import empty_annotations, change_annotations
@@ -34,7 +38,7 @@ from .archive_pages import PagedArchive
 from .migrations import backup_before_migration, migrate
 
 
-class MeetingLibrary(PagedArchive, ReviewManagement, RecordingManagement, RevisionStorage, TranscriptDeletionManagement, RetentionManagement, BackupManagement, CollectionQuestions, ArchiveManagement, TemplateManagement, QuestionManagement, SavedQuestionManagement, ExportManagement, AutoNotesManagement, ContextManagement, PreparationManagement):
+class MeetingLibrary(PagedArchive, VoiceProfileManagement, RetranscribeManagement, ReviewManagement, RecordingManagement, RevisionStorage, TranscriptDeletionManagement, RetentionManagement, BackupManagement, CollectionQuestions, ArchiveManagement, TemplateManagement, QuestionManagement, SavedQuestionManagement, ExportManagement, AutoNotesManagement, ContextManagement, PreparationManagement):
     def __init__(self, path):
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -88,6 +92,8 @@ class MeetingLibrary(PagedArchive, ReviewManagement, RecordingManagement, Revisi
             if name not in columns:
                 self.db.execute(f'ALTER TABLE captions ADD COLUMN {name} {declaration}')
         initialize_recordings(self.db)
+        initialize_retranscribe(self.db)
+        initialize_voice_profiles(self.db)
         initialize_review(self.db)
         initialize_archive(self.db)
         initialize_templates(self.db)
@@ -279,6 +285,7 @@ class MeetingLibrary(PagedArchive, ReviewManagement, RecordingManagement, Revisi
               AND NOT (c.text='' AND c.status IN ('no_speech','empty_asr'))
             ORDER BY s.ordinal,c.start_sample,c.source,c.row_id''', (meeting_id,)).fetchall()
         result['recordings'] = self.recordings(meeting_id)
+        result['can_undo_retranscribe'] = self.can_undo_retranscribe(meeting_id)
         result['captions'] = self._present_captions(rows, result['annotations'])
         result['snapshots'] = [{**self._snapshot_metadata(item), 'ocr_text': item['ocr_text'][:2000], 'ocr_truncated': len(item['ocr_text']) > 2000} for item in self.db.execute(
             'SELECT row_id,session_id,session_sample,capture_id,captured_at,elapsed_ms,app_name,window_title,ocr_text,width,height FROM snapshots WHERE meeting_id=? ORDER BY captured_at,row_id', (meeting_id,)).fetchall()]
@@ -485,6 +492,112 @@ SECTIONS = ('요약', '주요 논의', '결정 사항', '할 일', '미정 사�
 SUMMARY_LIMIT = 6000
 MAX_TRANSCRIPT_CHARS = 2_000_000
 CITATION = re.compile(r'\[([CSN][0-9]+)\]')
+_GROUPED_CITATIONS = re.compile(r'\[([CSN][0-9]+(?:\s*[,;]\s*[CSN][0-9]+)+)\]')
+_CODE_FENCE = re.compile(r'^\s*```(?:markdown|md)?\s*\n(.*?)\n```\s*$', re.DOTALL)
+
+
+def normalize_topic_headings(output, language='ko'):
+    """Ensure a single top-level # title and a single trailing Next Steps section."""
+    if not isinstance(output, str):
+        return output
+    expected_last = 'Next Steps' if language == 'en' else '다음 할 일'
+    placeholders = {
+        '- No confirmed next steps.', '- No confirmed next steps',
+        '- 확인된 할 일 없음.', '- 확인된 할 일 없음',
+        '- 확인된 다음 할 일 없음.', '- 확인된 다음 할 일 없음',
+    }
+    raw_lines = output.splitlines()
+    title_seen = False
+    lines = []
+    for index, raw in enumerate(raw_lines):
+        stripped = raw.strip()
+        heading = re.fullmatch(r'(#{1,6})\s+(.+?)\s*#*', stripped)
+        if heading:
+            level = len(heading.group(1))
+            text = heading.group(2).strip()
+            if level == 1:
+                if not title_seen:
+                    title_seen = True
+                    lines.append(raw)
+                else:
+                    next_nonempty = next((l.strip() for l in raw_lines[index + 1:] if l.strip()), '')
+                    if re.fullmatch(r'#{1,6}\s+.+', next_nonempty):
+                        continue
+                    lines.append('## ' + text)
+                continue
+            if level >= 3 and title_seen:
+                next_nonempty = next((l.strip() for l in raw_lines[index + 1:] if l.strip()), '')
+                if re.fullmatch(r'#{1,6}\s+.+', next_nonempty):
+                    continue
+                lines.append('## ' + text)
+                continue
+        lines.append(raw)
+
+    # Consolidate any repeated or out-of-order Next Steps sections at the end.
+    header, sections = [], []
+    current_title, current_body = None, []
+    for raw in lines:
+        m = re.fullmatch(r'##\s+(.+?)\s*#*', raw.strip())
+        if m:
+            if current_title is not None:
+                sections.append((current_title, current_body))
+            current_title = m.group(1).strip()
+            current_body = []
+        elif current_title is None:
+            header.append(raw)
+        else:
+            current_body.append(raw)
+    if current_title is not None:
+        sections.append((current_title, current_body))
+
+    next_bodies = [body for title, body in sections if title == expected_last]
+    if len(next_bodies) > 1 or (len(next_bodies) == 1 and sections and sections[-1][0] != expected_last):
+        kept = [(title, body) for title, body in sections if title != expected_last]
+        merged_items = []
+        for body in next_bodies:
+            for item in body:
+                if item.strip() and item not in merged_items:
+                    merged_items.append(item)
+        non_placeholder = [item for item in merged_items if item.strip() not in placeholders]
+        final_next = non_placeholder if non_placeholder else (merged_items[:1] if merged_items else [])
+        rebuilt = list(header)
+        for title, body in kept:
+            rebuilt.append('## ' + title)
+            rebuilt.extend(body)
+        if final_next:
+            rebuilt.append('## ' + expected_last)
+            rebuilt.extend(final_next)
+        return '\n'.join(rebuilt)
+    return '\n'.join(lines)
+
+
+def normalize_citations(output, allowed):
+    """Expand grouped citation brackets and canonicalize zero-padded IDs in allowed."""
+    if not isinstance(output, str):
+        return output
+    text = output.strip()
+    fenced = _CODE_FENCE.match(text)
+    if fenced:
+        text = fenced.group(1).strip()
+    # Expand comma/semicolon-grouped brackets like [C000001, C000002] into [C000001][C000002].
+    def expand_group(match):
+        ids = [item.strip() for item in re.split(r'\s*[,;]\s*', match.group(1))]
+        return ''.join(f'[{item}]' for item in ids)
+    text = _GROUPED_CITATIONS.sub(expand_group, text)
+    # Models occasionally drop or repeat a leading zero in a zero-padded 6-digit ID
+    # (e.g. [C00022] or [C0000001] for [C000022]/[C000001]). Canonicalize only
+    # zero-padded spellings (4..16 digits starting with '0') when that exact ID
+    # is present in allowed; never repair unpadded [C1] or unknown IDs.
+    def canonical(match):
+        identity = match.group(1)
+        if identity in allowed:
+            return match.group(0)
+        digits = identity[1:]
+        if not (4 <= len(digits) <= 16 and digits.startswith('0')):
+            return match.group(0)
+        candidate = identity[0] + f"{int(digits):06d}"
+        return '[' + candidate + ']' if candidate in allowed else match.group(0)
+    return CITATION.sub(canonical, text)
 
 
 def split_text(text, limit=SUMMARY_LIMIT):
@@ -561,7 +674,11 @@ def validate_topic_notes(output, evidence, language='ko'):
     expected_last = 'Next Steps' if language == 'en' else '다음 할 일'
     title_seen, sections, section_has_body = False, [], False
     block, bullet_indent = [], None
-    placeholders = ('No confirmed next steps.', 'No confirmed next steps', '확인된 할 일 없음.', '확인된 할 일 없음')
+    placeholders = (
+        'No confirmed next steps.', 'No confirmed next steps',
+        '확인된 할 일 없음.', '확인된 할 일 없음',
+        '확인된 다음 할 일 없음.', '확인된 다음 할 일 없음',
+    )
 
     def flush():
         nonlocal block, bullet_indent, section_has_body
@@ -681,42 +798,64 @@ async def generate_notes(library, backend, meeting_id, style='structured', langu
     if profile:
         original=unicodedata.normalize('NFKC','\n'.join(c['text']+'\n'+c.get('speaker_name','') for c in captions)+'\n'+raw_notes+'\n'+'\n'.join(s['ocr_text'] for s in screenshots)).casefold()
         restricted_profile_names=[profile[key] for key in ('name','company') if len(profile[key])>=2 and not mentioned(profile[key],original)]
+    summarize_params = inspect.signature(backend.summarize).parameters
+    supports_retry_kwargs = (
+        ('temperature' in summarize_params and 'retry_hint' in summarize_params)
+        or any(p.kind is inspect.Parameter.VAR_KEYWORD for p in summarize_params.values())
+    )
+
     async def summarize(text, stage, evidence=None):
-        # Legacy fakes/older model adapters keep their two-argument contract.
-        if profile:
-            result=await backend.summarize(text,stage,style=style,language=language,template=template,personal_context=profile)
-        elif template:
-            result = await backend.summarize(text, stage, style=style, language=language, template=template)
-        else:
-            result = await backend.summarize(text, stage) if style == 'structured' and language == 'ko' else await backend.summarize(text, stage, style=style, language=language)
-        if result.get('type') != 'result' or result.get('truncated') or not result.get('text', '').strip():
-            raise LibraryError('정리 생성이 완료되지 않았습니다. 이전 정리본은 유지됩니다. 다시 시도해 주세요.')
-        output = result['text'].strip()
-        if restricted_profile_names:
-            normalized=unicodedata.normalize('NFKC',output).casefold()
-            if any(mentioned(value,normalized) for value in restricted_profile_names):
-                raise LibraryError('원문에 없는 내 정보가 정리본에 포함되어 저장하지 않았습니다. 이전 정리본은 유지됩니다. 다시 정리해 주세요.')
-        # Each stage may cite only evidence carried by its own input.
-        allowed = set(CITATION.findall(text)) if evidence is None else evidence
-        # Models occasionally repeat a leading zero in an otherwise exact ID.
-        # Canonicalize numeric spelling only if that same identity was supplied;
-        # never repair or substitute an unknown evidence number.
-        def canonical(match):
-            identity = match.group(1)
-            if len(identity[1:]) <= 6 or len(identity[1:]) > 16:
-                return match.group(0)
-            candidate = identity[0] + f"{int(identity[1:]):06d}"
-            return '[' + candidate + ']' if candidate in allowed else match.group(0)
-        output = CITATION.sub(canonical, output)
-        if template:
-            output = normalize_template_notes(output)
-            validate_template_notes(output, allowed, template, language,
-                {c.get('effective_speaker_id',c.get('speaker_id')) for c in captions if c.get('effective_speaker_id',c.get('speaker_id')) is not None})
-        elif style == 'topics':
-            validate_topic_notes(output, allowed, language)
-        else:
-            validate_notes(output, allowed)
-        return output
+        retry_schedule = (0.0, 0.25, 0.45) if supports_retry_kwargs else (0.0,)
+        last_error = None
+        retry_hint = None
+        for attempt, temp in enumerate(retry_schedule):
+            extra = {}
+            if attempt > 0 and supports_retry_kwargs:
+                extra = {'temperature': temp, 'retry_hint': retry_hint}
+            # Legacy fakes/older model adapters keep their two-argument contract.
+            if profile:
+                result = await backend.summarize(text, stage, style=style, language=language, template=template, personal_context=profile, **extra)
+            elif template:
+                result = await backend.summarize(text, stage, style=style, language=language, template=template, **extra)
+            elif extra:
+                result = await backend.summarize(text, stage, style=style, language=language, **extra)
+            else:
+                result = await backend.summarize(text, stage) if style == 'structured' and language == 'ko' else await backend.summarize(text, stage, style=style, language=language)
+            try:
+                if result.get('type') != 'result' or result.get('truncated') or not result.get('text', '').strip():
+                    raise LibraryError('정리 생성이 완료되지 않았습니다. 이전 정리본은 유지됩니다. 다시 시도해 주세요.')
+                output = result['text'].strip()
+                if restricted_profile_names:
+                    normalized = unicodedata.normalize('NFKC', output).casefold()
+                    if any(mentioned(value, normalized) for value in restricted_profile_names):
+                        raise LibraryError('원문에 없는 내 정보가 정리본에 포함되어 저장하지 않았습니다. 이전 정리본은 유지됩니다. 다시 정리해 주세요.')
+                # Each stage may cite only evidence carried by its own input.
+                allowed = set(CITATION.findall(text)) if evidence is None else evidence
+                output = normalize_citations(output, allowed)
+                if template:
+                    output = normalize_template_notes(output)
+                    validate_template_notes(output, allowed, template, language,
+                        {c.get('effective_speaker_id', c.get('speaker_id')) for c in captions if c.get('effective_speaker_id', c.get('speaker_id')) is not None})
+                elif style == 'topics':
+                    output = normalize_topic_headings(output, language)
+                    validate_topic_notes(output, allowed, language)
+                else:
+                    validate_notes(output, allowed)
+                return output
+            except LibraryError as error:
+                last_error = error
+                retry_hint = str(error)
+                if attempt + 1 < len(retry_schedule):
+                    print(json.dumps({
+                        'event': 'notes.validation_retry',
+                        'stage': stage,
+                        'style': style,
+                        'attempt': attempt + 1,
+                        'error': retry_hint,
+                    }, ensure_ascii=False), file=sys.stderr, flush=True)
+                    continue
+                raise
+        raise last_error
 
     pieces = [await summarize(chunk, 'final' if len(chunks) == 1 else 'chunk', evidence) for chunk, evidence in chunks]
     for _ in range(12):

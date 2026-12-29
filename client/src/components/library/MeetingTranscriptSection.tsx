@@ -1,14 +1,47 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, Copy, FileText, Mic, Monitor, Search, X } from "lucide-react";
+import { BookPlus, Check, ChevronDown, Copy, Download, FileText, Mic, Monitor, Search, X } from "lucide-react";
 import { invoke } from "../../api";
 import { useT } from "../../i18n";
 import { annotatedSpeaker, AnnotationOperation, AnnotationState, emptyAnnotations } from "../../annotations";
 import { readParts } from "../../captionParts";
+import { MAX_GLOSSARY_TERMS, normalizeGlossaryKey } from "../../glossaryTransfer";
+import type { Glossary, Term } from "../../MeetingContext";
 import { CaptionAnnotationControls } from "../../MeetingTools";
 import { SpeakerBadge, speakerTone } from "../../SpeakerBadge";
 import { captionTime } from "../../speakers";
 import { TranscriptDeletion } from "../../TranscriptDeletion";
+import { formatShareMarkdown, formatSubtitles, sanitizeFilename, triggerTextDownload } from "../../transcriptExport";
 import { Caption, captionParts, failure, MeetingDetail } from "./types";
+
+const STOP_WORDS = new Set([
+  "the", "and", "for", "that", "this", "with", "from", "have", "will", "would", "should",
+  "could", "about", "after", "before", "into", "over", "under", "your", "their", "there",
+  "they", "them", "been", "were", "what", "when", "where", "which", "while", "also",
+]);
+
+function extractCandidateTerms(text: string): string[] {
+  const matches = text.match(/[A-Za-z][A-Za-z0-9._+-]{1,31}|[가-힣]{2,16}/g) ?? [];
+  const ranked: { token: string; score: number }[] = [];
+  const seen = new Set<string>();
+  for (const raw of matches) {
+    const token = raw.replace(/^[._+-]+|[._+-]+$/g, "");
+    if (!token) continue;
+    const key = normalizeGlossaryKey(token);
+    if (!key || seen.has(key) || STOP_WORDS.has(key)) continue;
+    seen.add(key);
+    let score = 0;
+    if (/^[A-Z]{2,}$/.test(token)) score += 5; // acronyms like API, RTC
+    else if (/[a-z][A-Z]|[A-Z].*[A-Z]/.test(token)) score += 5; // CamelCase like GraphQL, WebRTC
+    else if (/^[A-Z][a-z]/.test(token)) score += 3; // Proper nouns like Kubernetes
+    else if (token.length >= 5) score += 2;
+    else score += 1;
+    ranked.push({ token, score });
+  }
+  return ranked
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 6)
+    .map((item) => item.token);
+}
 
 export interface MeetingTranscriptSectionProps {
   detail: MeetingDetail;
@@ -62,8 +95,18 @@ export function MeetingTranscriptSection({
   const { t } = useT();
   const [copiedCaptionId, setCopiedCaptionId] = useState("");
   const [copiedAllTranscript, setCopiedAllTranscript] = useState(false);
+  const [copiedShareMd, setCopiedShareMd] = useState(false);
+  const [glossaryKey, setGlossaryKey] = useState("");
+  const [glossaryTerm, setGlossaryTerm] = useState("");
+  const [glossaryKo, setGlossaryKo] = useState("");
+  const [glossaryEn, setGlossaryEn] = useState("");
+  const [glossarySaving, setGlossarySaving] = useState(false);
+  const [glossaryError, setGlossaryError] = useState("");
+  const [glossaryAdded, setGlossaryAdded] = useState<{ key: string; term: string } | null>(null);
   const copiedCaptionTimer = useRef<number | null>(null);
   const copiedAllTimer = useRef<number | null>(null);
+  const copiedShareTimer = useRef<number | null>(null);
+  const glossaryAddedTimer = useRef<number | null>(null);
   const mounted = useRef(true);
 
   useEffect(() => {
@@ -72,13 +115,90 @@ export function MeetingTranscriptSection({
       mounted.current = false;
       if (copiedCaptionTimer.current != null) window.clearTimeout(copiedCaptionTimer.current);
       if (copiedAllTimer.current != null) window.clearTimeout(copiedAllTimer.current);
+      if (copiedShareTimer.current != null) window.clearTimeout(copiedShareTimer.current);
+      if (glossaryAddedTimer.current != null) window.clearTimeout(glossaryAddedTimer.current);
     };
   }, []);
 
   useEffect(() => {
     setCopiedCaptionId("");
     setCopiedAllTranscript(false);
+    setCopiedShareMd(false);
+    setGlossaryKey("");
+    setGlossaryTerm("");
+    setGlossaryKo("");
+    setGlossaryEn("");
+    setGlossaryError("");
+    setGlossaryAdded(null);
   }, [detail.id]);
+
+  const openGlossaryAdder = (copyKey: string) => {
+    if (glossaryKey === copyKey) {
+      setGlossaryKey("");
+      setGlossaryError("");
+      return;
+    }
+    const selected = window.getSelection?.()?.toString().trim() ?? "";
+    const prefill = selected && selected.length <= 80 && !selected.includes("\n") ? selected : "";
+    setGlossaryKey(copyKey);
+    setGlossaryTerm(prefill);
+    setGlossaryKo("");
+    setGlossaryEn("");
+    setGlossaryError("");
+  };
+
+  const saveCaptionTerm = async (event: React.FormEvent, copyKey: string) => {
+    event.preventDefault();
+    if (glossarySaving) return;
+    const term = glossaryTerm.trim().slice(0, 80);
+    if (!term) return;
+    setGlossarySaving(true);
+    setGlossaryError("");
+    try {
+      const current = await invoke<Glossary>("library_request", { request: { op: "glossary" } });
+      if (!mounted.current) return;
+      if (!current || !Number.isInteger(current.revision) || !Array.isArray(current.entries)) {
+        throw new Error(t("용어 사전 응답을 확인할 수 없습니다."));
+      }
+      const key = normalizeGlossaryKey(term);
+      if (current.entries.some((entry) => normalizeGlossaryKey(entry.term) === key)) {
+        setGlossaryError(t("이미 등록된 용어입니다."));
+        return;
+      }
+      if (current.entries.length >= MAX_GLOSSARY_TERMS) {
+        setGlossaryError(t("용어는 최대 100개까지 등록할 수 있습니다."));
+        return;
+      }
+      const translations: Record<string, string> = {};
+      if (glossaryKo.trim()) translations.ko = glossaryKo.trim().slice(0, 120);
+      if (glossaryEn.trim()) translations.en = glossaryEn.trim().slice(0, 120);
+      const nextEntry: Term = { term, translations, enabled: true };
+      const saved = await invoke<Glossary>("library_request", {
+        request: {
+          op: "save_glossary",
+          expected_revision: current.revision,
+          entries: [...current.entries, nextEntry],
+        },
+      });
+      if (!mounted.current) return;
+      window.dispatchEvent(new CustomEvent("yeoul-glossary-updated", { detail: saved }));
+      setGlossaryKey("");
+      setGlossaryTerm("");
+      setGlossaryKo("");
+      setGlossaryEn("");
+      setGlossaryAdded({ key: copyKey, term });
+      if (glossaryAddedTimer.current != null) window.clearTimeout(glossaryAddedTimer.current);
+      glossaryAddedTimer.current = window.setTimeout(() => {
+        if (mounted.current) {
+          setGlossaryAdded((prev) => (prev?.key === copyKey ? null : prev));
+        }
+      }, 3500);
+    } catch (cause) {
+      if (mounted.current) setGlossaryError(failure(cause));
+    } finally {
+      if (mounted.current) setGlossarySaving(false);
+    }
+  };
 
   const annotationsState: AnnotationState = detail.annotations ?? emptyAnnotations();
 
@@ -170,6 +290,30 @@ export function MeetingTranscriptSection({
     } catch (error) {
       if (mounted.current) onError(failure(error));
     }
+  }
+
+  async function copyShareMarkdown(captions: Caption[]) {
+    if (!captions.length) return;
+    const text = formatShareMarkdown(detail.title, captions, (c) => shownSpeaker(c).label);
+    try {
+      await invoke("copy_notes", { text });
+      if (!mounted.current) return;
+      setCopiedShareMd(true);
+      if (copiedShareTimer.current != null) window.clearTimeout(copiedShareTimer.current);
+      copiedShareTimer.current = window.setTimeout(() => {
+        if (mounted.current) setCopiedShareMd(false);
+      }, 1800);
+    } catch (error) {
+      if (mounted.current) onError(failure(error));
+    }
+  }
+
+  function downloadSubtitles(captions: Caption[], format: "srt" | "vtt") {
+    if (!captions.length) return;
+    const content = formatSubtitles(captions, (c) => shownSpeaker(c).label, format);
+    const base = sanitizeFilename(detail.title || detail.id);
+    const mime = format === "srt" ? "application/x-subrip;charset=utf-8" : "text/vtt;charset=utf-8";
+    triggerTextDownload(`${base}.${format}`, content, mime);
   }
 
   const needle = transcriptQuery.trim().toLocaleLowerCase();
@@ -280,6 +424,46 @@ export function MeetingTranscriptSection({
                     <Copy size={15} aria-hidden="true" />
                   )}
                   <span>{copiedAllTranscript ? t("복사됨") : t("전사 복사")}</span>
+                </button>
+                <button
+                  type="button"
+                  className="transcript-copy-all"
+                  data-copied={copiedShareMd ? "true" : undefined}
+                  aria-label={
+                    copiedShareMd ? t("공유용 Markdown 복사됨") : t("Notion·Slack용 Markdown 복사")
+                  }
+                  title={t("화자·타임스탬프 Markdown 복사 (Notion·Slack용)")}
+                  disabled={!matchedCaptions.length}
+                  onClick={() => void copyShareMarkdown(matchedCaptions)}
+                >
+                  {copiedShareMd ? (
+                    <Check size={15} aria-hidden="true" />
+                  ) : (
+                    <FileText size={15} aria-hidden="true" />
+                  )}
+                  <span>{copiedShareMd ? t("MD 복사됨") : t("공유용 MD")}</span>
+                </button>
+                <button
+                  type="button"
+                  className="transcript-copy-all transcript-subtitle-download"
+                  aria-label={t("SRT 자막 파일 저장")}
+                  title={t("표시된 전사를 .srt 자막 파일로 저장")}
+                  disabled={!matchedCaptions.length}
+                  onClick={() => downloadSubtitles(matchedCaptions, "srt")}
+                >
+                  <Download size={14} aria-hidden="true" />
+                  <span>SRT</span>
+                </button>
+                <button
+                  type="button"
+                  className="transcript-copy-all transcript-subtitle-download"
+                  aria-label={t("VTT 자막 파일 저장")}
+                  title={t("표시된 전사를 .vtt 웹 자막 파일로 저장")}
+                  disabled={!matchedCaptions.length}
+                  onClick={() => downloadSubtitles(matchedCaptions, "vtt")}
+                >
+                  <Download size={14} aria-hidden="true" />
+                  <span>VTT</span>
                 </button>
               </div>
               {speakerNumbers.length > 1 && (
@@ -445,6 +629,22 @@ export function MeetingTranscriptSection({
                                       <Copy size={14} aria-hidden="true" />
                                     )}
                                   </button>
+                                  <button
+                                    type="button"
+                                    className="archive-caption-glossary"
+                                    aria-label={t("{time} 자막에서 용어 추가", { time })}
+                                    title={t("용어 사전에 추가")}
+                                    aria-expanded={glossaryKey === copyKey}
+                                    disabled={
+                                      glossarySaving ||
+                                      Boolean(busy) ||
+                                      interactionBusy ||
+                                      detail.trashed_at != null
+                                    }
+                                    onClick={() => openGlossaryAdder(copyKey)}
+                                  >
+                                    <BookPlus size={14} aria-hidden="true" />
+                                  </button>
                                   <CaptionAnnotationControls
                                     caption={annotationCaption(caption)}
                                     state={annotationsState}
@@ -465,6 +665,88 @@ export function MeetingTranscriptSection({
                               <p className="library-translation" lang={caption.target_language}>
                                 {highlightTranscript(caption.translation)}
                               </p>
+                            )}
+                            {glossaryAdded?.key === copyKey && (
+                              <p className="caption-glossary-saved" role="status">
+                                <Check size={14} aria-hidden="true" />
+                                <span>{t("‘{term}’ 용어 사전에 추가했습니다.", { term: glossaryAdded.term })}</span>
+                              </p>
+                            )}
+                            {glossaryKey === copyKey && (
+                              <form
+                                className="caption-glossary-form"
+                                aria-label={t("자막에서 용어 사전 등록")}
+                                onSubmit={(event) => void saveCaptionTerm(event, copyKey)}
+                              >
+                                {(() => {
+                                  const suggestions = extractCandidateTerms(caption.text);
+                                  return suggestions.length > 0 ? (
+                                    <div className="caption-glossary-chips" role="group" aria-label={t("자막 단어 빠른 선택")}>
+                                      {suggestions.map((word) => (
+                                        <button
+                                          key={word}
+                                          type="button"
+                                          onClick={() => {
+                                            setGlossaryTerm(word);
+                                            if (glossaryError) setGlossaryError("");
+                                          }}
+                                        >
+                                          {word}
+                                        </button>
+                                      ))}
+                                    </div>
+                                  ) : null;
+                                })()}
+                                <div className="caption-glossary-fields">
+                                  <input
+                                    aria-label={t("등록할 용어 기본 표기")}
+                                    placeholder={t("기본 표기 (예: WebRTC)")}
+                                    maxLength={80}
+                                    value={glossaryTerm}
+                                    disabled={glossarySaving}
+                                    onChange={(event) => {
+                                      setGlossaryTerm(event.target.value);
+                                      if (glossaryError) setGlossaryError("");
+                                    }}
+                                  />
+                                  <input
+                                    aria-label={t("등록할 용어 한국어 표기")}
+                                    placeholder={t("한국어 표기 (선택)")}
+                                    maxLength={120}
+                                    value={glossaryKo}
+                                    disabled={glossarySaving}
+                                    onChange={(event) => setGlossaryKo(event.target.value)}
+                                  />
+                                  <input
+                                    aria-label={t("등록할 용어 영어 표기")}
+                                    placeholder={t("영어 표기 (선택)")}
+                                    maxLength={120}
+                                    value={glossaryEn}
+                                    disabled={glossarySaving}
+                                    onChange={(event) => setGlossaryEn(event.target.value)}
+                                  />
+                                </div>
+                                {glossaryError && <p className="form-error" role="alert">{glossaryError}</p>}
+                                <div className="caption-glossary-actions">
+                                  <button
+                                    type="button"
+                                    disabled={glossarySaving}
+                                    onClick={() => {
+                                      setGlossaryKey("");
+                                      setGlossaryError("");
+                                    }}
+                                  >
+                                    {t("취소")}
+                                  </button>
+                                  <button
+                                    type="submit"
+                                    className="library-primary"
+                                    disabled={glossarySaving || !glossaryTerm.trim()}
+                                  >
+                                    {glossarySaving ? t("저장 중…") : t("용어 사전에 저장")}
+                                  </button>
+                                </div>
+                              </form>
                             )}
                           </div>
                         );

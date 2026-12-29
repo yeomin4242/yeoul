@@ -55,7 +55,7 @@ class CohereAsrWorker:
     def handle(self, request, check_cancel, emit, begin, state):
         from server.asr.cohere_asr import transcribe
 
-        waveform, extra = decode_pcm16(request)
+        waveform, extra = decode_pcm16(request, max_seconds=35)
         result = transcribe(self.model, waveform, request, check_cancel)
         text = result.pop('text')
         extra.update(result)

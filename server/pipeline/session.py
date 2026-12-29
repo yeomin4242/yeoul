@@ -80,6 +80,11 @@ class Session(AudioIngestMixin, VoicePipelineMixin, AsrPipelineMixin, Translatio
         self.context = validate_context(context)
         self.translation_terms = TermMemory()
         self.speakers = speakers if speakers is not None else SpeakerRegistry()
+        self.voice_profiles = []
+        self._matched_voice_roots = set()
+        self._profile_library = None
+        self._profile_meeting_id = None
+        self._profile_apply_lock = None
         self.identity = uuid.uuid4().hex
         self.annotation_scope = self.identity
         self.annotations = empty_annotations()
@@ -125,9 +130,67 @@ class Session(AudioIngestMixin, VoicePipelineMixin, AsrPipelineMixin, Translatio
     async def pause_speakers(self):
         if self.native_speakers:await self.native_speakers.pause()
 
+    async def _apply_matched_voice_alias(self, root_id, name):
+        if self.closed or self.stopping:
+            return
+        if self._profile_apply_lock is None:
+            self._profile_apply_lock = asyncio.Lock()
+        async with self._profile_apply_lock:
+            if self.closed or self.stopping:
+                return
+            aliases = self.annotations.get('aliases') or {}
+            if str(root_id) in aliases or any(v.casefold() == name.casefold() for v in aliases.values()):
+                return
+            operation = {'type': 'rename_speaker', 'speaker_id': root_id, 'name': name}
+            if self._profile_library is not None and self._profile_meeting_id:
+                from server.storage.meetings import storage_call
+                try:
+                    updated = await storage_call(
+                        self._profile_library,
+                        'update_annotations',
+                        self._profile_meeting_id,
+                        self.annotations.get('revision', 0),
+                        operation,
+                    )
+                except Exception:
+                    return
+            else:
+                from server.storage.annotations import change_annotations
+                try:
+                    next_state = change_annotations(self.annotations, operation, set())
+                except ValueError:
+                    return
+                updated = {**next_state, 'revision': self.annotations.get('revision', 0) + 1, 'can_undo': bool(self.annotation_history)}
+            self.annotations = updated
+            self.event('meeting.annotations', annotations=updated)
+
+    def _maybe_match_voice_profile(self, speaker_id):
+        if not self.voice_profiles or speaker_id is None or self.closed or self.stopping:
+            return
+        from server.storage.annotations import speaker_root
+        from server.storage.voice_profiles import match_voice_to_profiles
+        root_id = speaker_root(speaker_id, self.annotations.get('merges') or {})
+        if root_id is None or root_id in self._matched_voice_roots:
+            return
+        aliases = self.annotations.get('aliases') or {}
+        if str(root_id) in aliases:
+            self._matched_voice_roots.add(root_id)
+            return
+        voice = next((v for v in getattr(self.speakers, 'voices', ()) if v.number == speaker_id or speaker_root(v.number, self.annotations.get('merges') or {}) == root_id), None)
+        if voice is None:
+            return
+        matched_name = match_voice_to_profiles(voice, self.voice_profiles)
+        if matched_name:
+            self._matched_voice_roots.add(root_id)
+            used = {v.casefold() for v in aliases.values() if isinstance(v, str)}
+            if matched_name.casefold() not in used:
+                asyncio.create_task(self._apply_matched_voice_alias(root_id, matched_name))
+
     def event(self, kind, caption=None, **values):
         if self.closed:
             return
+        if caption is not None and caption.speaker_id is not None and kind in ('speaker.updated', 'source.final', 'caption.final'):
+            self._maybe_match_voice_profile(caption.speaker_id)
         if kind=='source.partial' and caption is not None and caption.language_recheck_reliable:
             from server.asr.asr_terms import observe
             observe(caption,values.get('text',caption.text))
